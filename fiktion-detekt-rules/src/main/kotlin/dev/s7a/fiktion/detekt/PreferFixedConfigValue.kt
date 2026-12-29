@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -17,7 +18,8 @@ public class PreferFixedConfigValue(
 ) : Rule(
         config = config,
         description = "Prefer fixed-value Fiktion config calls over equal fixed ranges.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
 
     override fun preVisit(root: KtFile) {

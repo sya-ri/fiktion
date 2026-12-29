@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -18,7 +19,8 @@ public class PreferIndexedFakeInTypeFamilyLoop(
 ) : Rule(
         config = config,
         description = "Prefer indexed fake calls in type-family loops.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
     private val indexedLoopCalls: Set<String> by config(DEFAULT_INDEXED_LOOP_CALLS.toList()) { calls -> calls.toSet() }
 

@@ -1,15 +1,13 @@
-@file:Suppress("DEPRECATION")
-
 package dev.s7a.fiktion.addon.kotlinx.datetime
 
 import dev.s7a.fiktion.FiktionConfig
 import kotlin.ranges.ClosedRange
 import kotlinx.datetime.DatePeriod as KotlinxDatePeriod
 import kotlinx.datetime.DateTimePeriod as KotlinxDateTimePeriod
-import kotlinx.datetime.Instant as KotlinxInstant
 import kotlinx.datetime.LocalDate as KotlinxLocalDate
 import kotlinx.datetime.LocalTime as KotlinxLocalTime
 import kotlinx.datetime.UtcOffset as KotlinxUtcOffset
+import kotlin.time.Instant as KotlinInstant
 
 /**
  * Typed generator configuration keys for the kotlinx-datetime add-on.
@@ -19,10 +17,10 @@ public object KotlinxDatetimeFiktionConfig {
      * kotlinx-datetime instant generator configuration.
      */
     public object Instant {
-        public val epochSeconds: FiktionConfig<KotlinxInstant, ClosedRange<Long>> =
+        public val epochSeconds: FiktionConfig<KotlinInstant, ClosedRange<Long>> =
             FiktionConfig(MIN_EPOCH_SECOND until MAX_EPOCH_SECOND_EXCLUSIVE)
 
-        public val nanosecond: FiktionConfig<KotlinxInstant, ClosedRange<Int>> =
+        public val nanosecond: FiktionConfig<KotlinInstant, ClosedRange<Int>> =
             FiktionConfig(0 until MAX_NANOSECOND_EXCLUSIVE)
     }
 

@@ -1,5 +1,5 @@
 pluginManagement {
-    val consumerKotlinVersion = providers.gradleProperty("consumer.kotlin.version").getOrElse("2.3.0")
+    val consumerKotlinVersion = providers.gradleProperty("consumer.kotlin.version").getOrElse("2.5.0")
 
     repositories {
         mavenLocal()

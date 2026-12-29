@@ -27,7 +27,7 @@ The site includes the Markdown files under `skills/fiktion/references/` and the
 the guides show the same examples. Keep links between the skill references relative to the reference directory.
 The changelog comes from [CHANGELOG.md](CHANGELOG.md).
 
-Use Node.js 24 and the pnpm version in `package.json`. From the project root, run these commands to edit the guides.
+Use Node.js 26 and the pnpm version in `package.json`. From the project root, run these commands to edit the guides.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -64,18 +64,21 @@ and verify it with `gh actions-lock --no-fix`.
 
 ## Quality Checks
 
-Run the JVM example against the published plugin with `./gradlew -p examples/jvm-basic test`.
-For compiler changes, check a consumer against locally built artifacts using the same Kotlin version as the CI matrix.
+The JVM example uses the published Fiktion 0.6.3 plugin and Kotlin 2.4.x.
+Run it with `./gradlew -p examples/jvm-basic test`.
+
+The development build targets Kotlin 2.5.0 and Detekt 2.0.0-alpha.8. Test compiler changes
+against locally built artifacts using the same Kotlin version as the CI matrix.
 
 ```sh
 ./gradlew publishToMavenLocal
-./gradlew -p compatibility/jvm-consumer test -Pconsumer.kotlin.version=2.4.0
+./gradlew -p compatibility/jvm-consumer test -Pconsumer.kotlin.version=2.5.0
 ```
 
 Run Qodana locally with the repository `qodana.yaml` configuration:
 
 ```shell
-docker run -it -v "$PWD":/data/project jetbrains/qodana-jvm-community:2026.1
+docker run -it -v "$PWD":/data/project jetbrains/qodana-jvm-community:2026.3
 ```
 
 ## Publishing

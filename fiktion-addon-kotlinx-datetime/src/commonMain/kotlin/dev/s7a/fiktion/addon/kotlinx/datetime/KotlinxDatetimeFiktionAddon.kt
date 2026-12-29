@@ -18,13 +18,13 @@ import dev.s7a.fiktion.generatesBy
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimePeriod
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
+import kotlin.time.Instant
 
 /**
  * Fiktion add-on that contributes generation rules for kotlinx-datetime types.

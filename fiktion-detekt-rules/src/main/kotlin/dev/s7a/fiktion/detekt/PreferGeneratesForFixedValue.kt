@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -25,7 +26,8 @@ public class PreferGeneratesForFixedValue(
 ) : Rule(
         config = config,
         description = "Prefer fixed-value Fiktion rules over generators that always produce a fixed value.",
-    ) {
+    ),
+    AutoCorrectable {
     private val constantGenerator: Boolean by config(true)
     private val singleOneOf: Boolean by config(true)
     private val singleGeneratesOneOf: Boolean by config(true)

@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -15,7 +16,8 @@ public class PreferFixedNullProbability(
 ) : Rule(
         config = config,
         description = "Prefer fixed generated values over fixed null probabilities.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
     private val requiredImports = mutableSetOf<String>()
 

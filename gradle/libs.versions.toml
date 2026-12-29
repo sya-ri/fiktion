@@ -1,12 +1,12 @@
 [versions]
-arrow = "2.2.3"
-detekt = "2.0.0-alpha.3"
-dokka = "2.2.0"
-gradlePluginPublish = "2.1.1"
-kotlin = "2.4.0"
-kotlinxDatetime = "0.8.0"
-kover = "0.9.8"
-kotlinter = "5.6.0"
+arrow = "2.4.0"
+detekt = "2.0.0-alpha.8"
+dokka = "2.3.1"
+gradlePluginPublish = "2.2.1"
+kotlin = "2.5.0"
+kotlinxDatetime = "0.9.1"
+kover = "0.9.11"
+kotlinter = "6.0.0"
 mavenPublish = "0.37.0"
 
 [libraries]
