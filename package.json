@@ -1,0 +1,16 @@
+{
+  "name": "fiktion-documentation",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs && node docs/.vitepress/check.mjs",
+    "docs:pages": "vitepress build docs && node docs/.vitepress/check.mjs --with-api",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "parse5": "8.0.0",
+    "vitepress": "1.6.4"
+  }
+}

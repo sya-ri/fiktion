@@ -1,202 +1,230 @@
-# Fiktion Add-Ons
+# Add-ons
 
-Add-ons are reusable bundles of rules and converters. They are lower precedence than per-call, instance, and global rules, and higher than built-ins.
+When a model contains a Java, Arrow Core or kotlinx-datetime type, add the matching dependency
+to the module that calls `fake`. With [the Gradle plugin](getting-started.md#set-up-gradle)
+enabled for that compilation, Fiktion discovers the add-on automatically.
 
-## Arrow Core Add-On Usage
+## Choose the test dependency
 
-Install dependency:
-
-```kotlin
-dependencies {
-    testImplementation("dev.s7a:fiktion-addon-arrow-core:0.6.3")
-}
-```
-
-With the Fiktion Gradle/compiler plugin enabled for the source set, add-ons on the compilation classpath are registered automatically before `fake<T>()` calls:
-
-```kotlin
-val option = fake<arrow.core.Option<Int>>()
-val either = fake<arrow.core.Either<String, Int>>()
-val items = fake<arrow.core.NonEmptyList<String>>()
-```
-
-When the compiler plugin is not enabled for that source set, install explicitly:
-
-```kotlin
-val fiktion = Fiktion {
-    install(ArrowCoreFiktionAddon)
-}
-```
-
-## Arrow Core Add-On Coverage
-
-The Arrow Core add-on includes generation rules for `Option`, `Either`, `Ior`, `NonEmptyList`, and `NonEmptySet`.
-`NonEmptySet` follows normal set semantics, so duplicate generated values can make the final set smaller than
-`FiktionConfig.Collection.size`. Use `FiktionConfig.Collection.uniqueElementStrategy(UniqueElementStrategy.Exact(...))`
-when an exact distinct `NonEmptySet` size matters.
-
-## Java Add-On Usage
-
-Install dependency:
+Use the same release as `fiktion-core`. Keep just the lines for the libraries your tests use.
 
 ```kotlin
 dependencies {
     testImplementation("dev.s7a:fiktion-addon-java:0.6.3")
-}
-```
-
-With the Fiktion Gradle/compiler plugin enabled for the source set, add-ons on the compilation classpath are registered automatically before `fake<T>()` calls:
-
-```kotlin
-val instant = fake<java.time.Instant>()
-val uuid = fake<java.util.UUID>()
-val uri = fake<java.net.URI>()
-```
-
-When the compiler plugin is not enabled for that source set, install explicitly:
-
-```kotlin
-val fiktion = Fiktion {
-    install(JavaFiktionAddon)
-}
-```
-
-## Java Add-On Coverage
-
-The Java add-on includes many common JVM types. Check `JavaFiktionAddon.kt` and `generators/*.kt` for the exact current list.
-
-Broad categories:
-
-- `java.time`: `Instant`, `LocalDate`, `LocalTime`, `LocalDateTime`, `Year`, `YearMonth`, `MonthDay`, `Month`, `DayOfWeek`, `OffsetDateTime`, `OffsetTime`, `ZonedDateTime`, `Clock`, `ZoneId`, `ZoneOffset`, `Duration`, `Period`
-- `java.time.format` / temporal: `DateTimeFormatter`, `ChronoUnit`
-- `java.util`: `UUID`, `Class`, `Properties`, `Date`, `Calendar`, `Random`, `SplittableRandom`, `BitSet`, `StringJoiner`, `Scanner`, `Locale`, `Currency`, `TimeZone`, Java collections
-- `java.util.concurrent`: concurrent collections, blocking queues, `CompletableFuture`, atomics/adders/accumulators, `TimeUnit`
-- `java.nio`: buffers and `Charset`
-- `java.nio.file`: `Path`, `FileTime`, `PosixFilePermission`
-- `java.io`: `File`, streams/readers/writers, IO exceptions
-- `java.net`: `URI`, `URL`, cookies, addresses, proxy, networking exceptions
-- `java.text`, `java.math`, `java.regex`, `java.logging`, `java.security`, `java.zip`, `java.sql`
-
-Generic Java containers use `typeFamily` rules and `configureCollection` / `configureMap` converters so `fake<ArrayList<Int>>()`, `fake<Optional<User>>()`, and similar calls can generate nested values.
-
-## kotlinx-datetime Add-On Usage
-
-Install dependency:
-
-```kotlin
-dependencies {
+    testImplementation("dev.s7a:fiktion-addon-arrow-core:0.6.3")
     testImplementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.6.3")
 }
 ```
 
-With the Fiktion Gradle/compiler plugin enabled for the source set, add-ons on the compilation classpath are registered automatically before `fake<T>()` calls:
+In a Multiplatform build, make the portable add-ons available to shared tests. The Java add-on
+belongs in the JVM source set.
 
 ```kotlin
-val date = fake<kotlinx.datetime.LocalDate>()
-val timeZone = fake<kotlinx.datetime.TimeZone>()
-val period = fake<kotlinx.datetime.DatePeriod>()
-```
-
-When the compiler plugin is not enabled for that source set, install explicitly:
-
-```kotlin
-val fiktion = Fiktion {
-    install(KotlinxDatetimeFiktionAddon)
+kotlin {
+    sourceSets {
+        commonTest.dependencies {
+            implementation("dev.s7a:fiktion-addon-arrow-core:0.6.3")
+            implementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.6.3")
+        }
+        jvmTest.dependencies {
+            implementation("dev.s7a:fiktion-addon-java:0.6.3")
+        }
+    }
 }
 ```
 
-## kotlinx-datetime Add-On Coverage
+## Java
 
-The kotlinx-datetime add-on includes generation rules for common multiplatform date/time types:
-
-- `Instant`, `LocalDate`, `LocalTime`, `LocalDateTime`, `TimeZone`, and `UtcOffset`
-- `DatePeriod` and `DateTimePeriod`
-- `Month` and `DayOfWeek`
-
-Use `KotlinxDatetimeFiktionConfig` to configure generated date/time parts such as local date fields, local time fields,
-UTC offset hours, period components, and instant epoch seconds/nanoseconds.
-
-## Create A Custom Add-On
-
-Basic shape:
+Use the Java add-on for JVM types such as `java.time.Instant`, `java.util.UUID` and
+`java.util.Optional`. For a test that needs timestamps in the first minute of 1970, restrict
+the epoch seconds.
 
 ```kotlin
-public object CustomFiktionAddon : FiktionAddon {
-    override val id: String = "custom"
+import dev.s7a.fiktion.*
+import dev.s7a.fiktion.addon.java.JavaFiktionConfig
+import java.time.Instant
+import java.util.Optional
+import java.util.UUID
+
+val timestamp = fake<Instant> {
+    this using JavaFiktionConfig.Instant.epochSeconds(0L..59L)
+}
+val id = fake<UUID>()
+val result = fake<Optional<List<Int>>>()
+```
+
+`JavaFiktionConfig` also controls local dates and times, zone offsets and durations.
+The add-on includes generators for Java collections and concurrent containers, buffers,
+file and network types, and selected classes from packages such as `java.math`, `java.sql`,
+`java.text` and `java.util.zip`. Look up the specific generator in the
+[API reference](https://fiktion.s7a.dev/api/) when choosing a type.
+
+## Arrow Core
+
+Use the Arrow add-on for `Option`, `Either`, `Ior`, `NonEmptyList` and `NonEmptySet`.
+The concrete type arguments determine what Fiktion puts inside each container.
+
+```kotlin
+import arrow.core.Either
+import arrow.core.NonEmptyList
+import arrow.core.Option
+import dev.s7a.fiktion.*
+
+val optional = fake<Option<Int>>()
+val result = fake<Either<String, Int>>()
+val items = fake<NonEmptyList<String>> {
+    this using FiktionConfig.Collection.size(3)
+}
+```
+
+Both non-empty containers generate at least one item, even when the sampled size is zero.
+Duplicates can reduce the final size of a `NonEmptySet`. Use
+[exact set generation](rules.md#lists-maps-and-sets) if you need a specific number of distinct values.
+
+## kotlinx-datetime
+
+Use the datetime add-on for local dates and times, time zones, offsets, periods, months and
+days of the week. The following example always generates a date in 2025.
+
+```kotlin
+import dev.s7a.fiktion.*
+import dev.s7a.fiktion.addon.kotlinx.datetime.KotlinxDatetimeFiktionConfig
+import dev.s7a.fiktion.addon.kotlinx.datetime.generators.timeZone
+import kotlinx.datetime.LocalDate
+
+val date = fake<LocalDate> {
+    this using KotlinxDatetimeFiktionConfig.LocalDate.year(2025)
+}
+val zoneId = Fiktion {
+    type<String>() generatesBy { timeZone().id }
+}.fake<String>()
+```
+
+`KotlinxDatetimeFiktionConfig` also exposes clock fields, UTC offset hours, period components
+and instant seconds and nanoseconds. By default the day ranges from 1 to 28. If you widen it,
+pick a month and year that allow every candidate date. The available time zone IDs depend on
+the platform. The example uses the add-on's `timeZone()` helper to avoid a
+[JVM metadata error](troubleshooting.md#time-zones-on-the-jvm).
+
+## Install an add-on explicitly
+
+If the compiler plugin is disabled in the calling source set, install the add-on on a
+`Fiktion` instance. Explicit installation supplies its rules. Generating your own Kotlin
+models still requires compiler metadata or an explicit rule.
+
+```kotlin
+import dev.s7a.fiktion.Fiktion
+import dev.s7a.fiktion.addon.java.JavaFiktionAddon
+import dev.s7a.fiktion.fake
+import java.util.UUID
+
+val fixtures = Fiktion {
+    install(JavaFiktionAddon)
+}
+val id = fixtures.fake<UUID>()
+```
+
+For Arrow, import `dev.s7a.fiktion.addon.arrow.core.ArrowCoreFiktionAddon`. For datetime,
+import `dev.s7a.fiktion.addon.kotlinx.datetime.KotlinxDatetimeFiktionAddon`. Pass the object
+to `install` in the same way.
+
+## Write a project add-on
+
+Use a [local generator](generators.md#domain-generators) for one test suite. When several modules
+share the same types and conventions, package the rules together. Give the add-on a stable ID.
+The ID identifies the installed add-on across calls.
+
+```kotlin
+package example
+
+import dev.s7a.fiktion.*
+import dev.s7a.fiktion.generators.string
+
+data class Ticket(val code: String)
+data class Box<T>(val item: T)
+
+object TicketsAddon : FiktionAddon {
+    override val id = "example-tickets"
 
     override fun install(builder: FiktionAddonBuilder) {
         with(builder) {
-            type<Token>() generatesBy {
-                Token(value = string(length = 32))
+            type<Ticket>() generatesBy {
+                Ticket("T-" + string(length = 8))
             }
-
             typeFamily<Box<*>>() generatesBy {
-                Box(value = fake(0))
-            }
-
-            typeFamily<CustomList<*>>() generatesBy {
-                val size = FiktionConfig.Collection.size()
-                CustomList(List(size) { index -> fakeElement(index) })
-            }
-
-            typeFamily<CustomMap<*, *>>() generatesBy {
-                val size = FiktionConfig.Map.size()
-                CustomMap(
-                    List(size) { index -> fakeKey(index) to fakeValue(index) }.toMap(),
-                )
-            }
-
-            configureCollection<CustomList<*>> { elements ->
-                CustomList(elements)
-            }
-
-            configureMap<CustomMap<*, *>> { entries ->
-                CustomMap(entries.toMap())
+                Box(fake(index = 0, argumentIndex = 0))
             }
         }
     }
 }
 ```
 
-Naming:
+Install it in a test in the same package with `import dev.s7a.fiktion.*`.
 
-- Prefer `<Library>FiktionAddon`.
-- Use a stable, short `id`; Java uses `java`.
-- Keep generator helpers under the add-on's `generators` package.
-
-For generic collection-like and map-like type-family generators, use `fakeElement(index)`, `fakeKey(index)`, and
-`fakeValue(index)` instead of plain `fake(index, argumentIndex = ...)`. These helpers preserve `FakeContext.index`,
-derive separate key/value seeds, and allow user container-target configuration such as
-`type<CustomList<Int>>().element using FiktionConfig.Int.range(10..20)` and
-`type<CustomMap<String, Int>>().key using FiktionConfig.String.length(4)` to apply to generated parts.
-Read collection-like sizes with `FiktionConfig.Collection.size()` and map-like sizes with
-`FiktionConfig.Map.size()` so user `minSize`, `maxSize`, and `excludingSizes` configuration is preserved.
-
-## Automatic Add-On Registration
-
-To make a third-party add-on discoverable by dependency alone, add this resource file to the add-on artifact:
-
-```text
-META-INF/fiktion/addons
+```kotlin
+val tickets = Fiktion { install(TicketsAddon) }
+val box = tickets.fake<Box<Ticket>>(seed = 123)
+check(box.item.code.startsWith("T-"))
 ```
 
-Each non-empty line should contain an add-on object class name:
+Per-call, instance and global rules can override add-on rules. Add-ons take priority over
+built-in generators.
 
-```text
-com.example.fiktion.ExampleFiktionAddon
+### Generic types
+
+In `typeFamily<Box<*>>()`, the star matches any instantiation. Request a concrete type in
+`fake<Box<Ticket>>()` so the generator knows what to put inside.
+
+A `TypeFamilyGenerationContext` lets you control the type and position separately.
+
+| Call | Result |
+| --- | --- |
+| `argumentType(0)` | The first requested `KType`, or `CannotGenerateException` for an unavailable argument |
+| `fake(0)` | A value of the first argument type with `index == 0` |
+| `fake(index = 1, argumentIndex = 0)` | A second draw from that same type argument |
+| `fakeElement(index)` | A collection element with the caller's `element` rules |
+| `fakeKey(index)` and `fakeValue(index)` | Key and value with distinct seeds and the caller's `key` and `value` rules |
+
+For a custom list generator, use `List(FiktionConfig.Collection.size()) { i -> fakeElement(i) }`.
+For a map, use `List(FiktionConfig.Map.size()) { i -> fakeKey(i) to fakeValue(i) }`.
+Reading the composed size preserves the caller's bounds and exclusions.
+
+### Collection converters
+
+For a concrete container with a custom constructor, register a converter so `generates auto`
+can build it from generated elements or entries. These wrappers implement Kotlin's collection
+interfaces.
+
+```kotlin
+class Labels<T>(items: Set<T>) : Set<T> by items
+class Lookup<K, V>(entries: Map<K, V>) : Map<K, V> by entries
+
+val containers = Fiktion {
+    configureCollection<Labels<*>>(unique = true) { elements ->
+        Labels(elements.toSet())
+    }
+    configureMap<Lookup<*, *>> { entries ->
+        Lookup(entries.toMap())
+    }
+    type<Labels<String>>() generates auto
+    type<Lookup<String, Int>>() generates auto
+}
 ```
 
-The compiler plugin reads this resource from the compilation classpath and registers the listed add-ons into generated code. This avoids requiring users to write Gradle plugin `-P` options or explicit installs in normal test source sets.
+`unique = true` enables the configured set strategy. For sorted containers, supply an ordering
+that works for the generated keys. Respect the target's null restrictions, especially for
+concurrent Java collections.
 
-## Add-On Authoring Checklist
+## Register a published add-on automatically
 
-- Add `api(project(":fiktion-core"))` or the published core dependency.
-- Add generators in separate `generators/Xxx.kt` files when practical.
-- Prefer generator functions on `FakeContext` for direct user use.
-- Prefer `fakeElement`, `fakeKey`, and `fakeValue` in `TypeFamilyGenerationContext` for generic containers.
-- Use `configureCollection` / `configureMap` for concrete collection materialization.
-- For non-null Java containers such as concurrent maps/queues, filter null keys/values/elements.
-- Use stable ordering/comparators for sorted collections when generated keys may not be naturally comparable.
-- Test direct generator functions and `fake<T>()` default generation.
-- Test generic nesting such as `fake<Optional<List<Int>>>()` or `fake<ArrayList<Optional<String>>>()` when supported.
-- Add `META-INF/fiktion/addons` for automatic registration.
+Expose `fiktion-core` as an API dependency of your add-on module. Include a text resource at
+`META-INF/fiktion/addons` in its artifact. List one fully qualified Kotlin object name per line.
+
+```text
+example.TicketsAddon
+```
+
+The Gradle plugin reads the index from compilation dependencies. The compiler plugin inserts
+the registration into the consumer's code. Verify the packaged artifact in a consumer test
+using `fake<Box<Ticket>>()` without `install`. Check the `T-` prefix as well as the type so a
+fallback constructor cannot hide a missing registration.
