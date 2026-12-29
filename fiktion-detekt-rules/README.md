@@ -1,78 +1,87 @@
-# Fiktion Detekt Rules
+# Detekt rules
 
-`fiktion-detekt-rules` provides optional detekt rules for keeping Fiktion DSL usage focused and consistent.
+Use `fiktion-detekt-rules` to catch mistakes such as an empty candidate list, duplicate
+generators for the same property or a global configuration left behind by a test.
 
 ## Install
 
-First configure detekt itself by following the
-[official detekt Gradle setup](https://detekt.dev/docs/gettingstarted/gradle/). Then add the Fiktion rules artifact as a
-detekt plugin dependency:
+Apply [Detekt](https://detekt.dev/docs/gettingstarted/gradle/) in the module that contains
+your tests. Fiktion builds the rules against the Detekt 2 API. The following example uses
+the same Detekt version as the rules module.
 
 ```kotlin
+plugins {
+    id("dev.detekt") version "2.0.0-alpha.3"
+}
+
 dependencies {
-    detektPlugins("dev.s7a:fiktion-detekt-rules:0.6.1")
+    detektPlugins("dev.s7a:fiktion-detekt-rules:0.6.3")
 }
 ```
 
-The rules are provided under the `fiktion` rule set.
+If your module already applies Detekt, add only the dependency. Ensure the task scans
+the test sources and run `./gradlew detekt`. For example, a call to `fake<Order>(123)`
+should trigger [PreferExplicitFakeSeedName](#preferexplicitfakeseedname) and suggest
+`fake<Order>(seed = 123)`.
 
-Auto-correcting rules preserve existing imports where possible. When a correction introduces a Fiktion DSL symbol that
-is not already imported, the rule adds the needed `dev.s7a.fiktion.*` member import unless a matching star import already
-covers it.
+To enable the optional [property-only rule](#avoidnonpropertyruletargets), add this
+entry to the Detekt configuration your project uses.
 
-## Fiktion Rule Set
+```yaml
+fiktion:
+  AvoidNonPropertyRuleTargets:
+    active: true
+```
 
-Rule Set ID: `fiktion`
+Check the [default configuration](#default-configuration) for other options.
+When using auto-correction, review the changes and compile the affected tests. Corrections
+that introduce DSL symbols add imports when no existing import covers them.
 
-Checked cells mean the rule is enabled by default or supports auto-correct.
+## Fiktion rule set
 
-| Rule | Enabled | Auto-correct | Summary |
+| Rule | Default | Auto-correct | Summary |
 | ---- | ------- | ------------ | ------- |
-| [AvoidContainerPartOnStarProjectedUnknown](#avoidcontainerpartonstarprojectedunknown) | ✅ |  | Avoid element, key, or value targets on star-projected container targets. |
-| [AvoidEmptyOneOf](#avoidemptyoneof) | ✅ |  | Avoid empty oneOf value sets. |
-| [AvoidGlobalConfigureInLocalTest](#avoidglobalconfigureinlocaltest) | ✅ |  | Avoid global Fiktion.configure calls inside local test functions. |
-| [AvoidGlobalFiktionConfigureWithoutRestore](#avoidglobalfiktionconfigurewithoutrestore) | ✅ |  | Avoid stored Fiktion.configure snapshots without restore calls. |
-| [AvoidInvalidConfigRange](#avoidinvalidconfigrange) | ✅ |  | Avoid statically invalid Fiktion config ranges. |
-| [AvoidInvalidTypeFamilyFakeIndex](#avoidinvalidtypefamilyfakeindex) | ✅ |  | Avoid invalid fake indexes in type-family generators. |
-| [AvoidMultipleConfigsForRuleTarget](#avoidmultipleconfigsforruletarget) | ✅ |  | Avoid multiple configs for the same rule target and config key. |
-| [AvoidMultipleGeneratorsForRuleTarget](#avoidmultiplegeneratorsforruletarget) | ✅ |  | Avoid multiple generators for the same rule target. |
-| [AvoidMultipleSeedsInFakeSpec](#avoidmultipleseedsinfakespec) | ✅ |  | Avoid multiple withSeed declarations in the same Fiktion spec block. |
-| [AvoidNonPropertyRuleTargets](#avoidnonpropertyruletargets) |  |  | Avoid non-property rule targets in `fake { ... }` and `Fiktion { ... }`. |
-| [AvoidRandomInstanceInGenerator](#avoidrandominstanceingenerator) | ✅ | ✅ | Avoid Random instances inside generator lambdas. |
-| [AvoidRecursiveFakeInGenerator](#avoidrecursivefakeingenerator) | ✅ |  | Avoid recursive fake calls in same-type generators. |
-| [AvoidRuleDeclarationsInLoops](#avoidruledeclarationsinloops) | ✅ |  | Avoid declaring rules inside loops. |
-| [AvoidUnusedFiktionSnapshot](#avoidunusedfiktionsnapshot) | ✅ |  | Avoid discarding Fiktion.configure snapshots. |
-| [ForbiddenGeneratorCall](#forbiddengeneratorcall) | ✅ |  | Avoid configured calls inside generator lambdas. |
-| [PreferContainerConfigureHelpers](#prefercontainerconfigurehelpers) | ✅ |  | Prefer configureCollection or configureMap for container materialization rules. |
-| [PreferContainerPartFakeHelpers](#prefercontainerpartfakehelpers) | ✅ | ✅ | Prefer container-part helpers in type-family generators. |
-| [PreferExplicitFakeSeedName](#preferexplicitfakeseedname) | ✅ | ✅ | Prefer explicit seed names for fake calls. |
-| [PreferFixedConfigValue](#preferfixedconfigvalue) | ✅ | ✅ | Prefer fixed config values over equal-bound config ranges. |
-| [PreferFixedDefaultProbability](#preferfixeddefaultprobability) | ✅ | ✅ | Prefer fixed generated values over zero or full default probabilities. |
-| [PreferFixedNullProbability](#preferfixednullprobability) | ✅ | ✅ | Prefer fixed generated values over zero or full null probabilities. |
-| [PreferGeneratesByForMutableValues](#prefergeneratesbyformutablevalues) | ✅ | ✅ | Prefer generator lambdas for mutable values. |
-| [PreferGeneratesForFixedValue](#prefergeneratesforfixedvalue) | ✅ | ✅ | Prefer fixed values over generators that always produce a fixed value. |
-| [PreferGeneratesInForRange](#prefergeneratesinforrange) | ✅ | ✅ | Prefer generatesIn for range generators. |
-| [PreferGeneratesOneOf](#prefergeneratesoneof) | ✅ | ✅ | Prefer generatesOneOf for oneOf generators. |
-| [PreferGroupedRuleTarget](#prefergroupedruletarget) | ✅ | ✅ | Prefer grouped blocks for repeated rule targets. |
-| [PreferIndexedFakeInTypeFamilyLoop](#preferindexedfakeintypefamilyloop) | ✅ | ✅ | Prefer indexed fake calls in type-family loops. |
-| [PreferInfixFiktionDsl](#preferinfixfiktiondsl) | ✅ | ✅ | Prefer infix Fiktion DSL declarations over dot-call syntax. |
-| [PreferNamedTypeFamilyFakeArgumentIndex](#prefernamedtypefamilyfakeargumentindex) | ✅ | ✅ | Prefer named argumentIndex in type-family fake helper calls. |
-| [PreferPropertyShorthand](#preferpropertyshorthand) | ✅ | ✅ | Prefer KProperty shorthand rule targets. |
-| [PreferRuleTargetDeclarationOrder](#preferruletargetdeclarationorder) | ✅ | ✅ | Prefer configs before generators in grouped target blocks. |
-| [PreferSeedParameter](#preferseedparameter) | ✅ |  | Prefer fake(seed = ...) over withSeed inside a fake block. |
-| [PreferThisUsingInFakeSpec](#preferthisusinginfakespec) | ✅ | ✅ | Prefer this using ... over bare using(...) calls. |
-| [PreferTypeRuleForNonGeneric](#prefertyperulefornongeneric) | ✅ | ✅ | Prefer exact type rules over non-generic type-family rules. |
+| [AvoidContainerPartOnStarProjectedUnknown](#avoidcontainerpartonstarprojectedunknown) | On | No | Avoid element, key, or value targets on star-projected container targets. |
+| [AvoidEmptyOneOf](#avoidemptyoneof) | On | No | Avoid empty oneOf value sets. |
+| [AvoidGlobalConfigureInLocalTest](#avoidglobalconfigureinlocaltest) | On | No | Avoid global Fiktion.configure calls inside local test functions. |
+| [AvoidGlobalFiktionConfigureWithoutRestore](#avoidglobalfiktionconfigurewithoutrestore) | On | No | Avoid stored Fiktion.configure snapshots without restore calls. |
+| [AvoidInvalidConfigRange](#avoidinvalidconfigrange) | On | No | Avoid statically invalid Fiktion config ranges. |
+| [AvoidInvalidTypeFamilyFakeIndex](#avoidinvalidtypefamilyfakeindex) | On | No | Avoid invalid fake indexes in type-family generators. |
+| [AvoidMultipleConfigsForRuleTarget](#avoidmultipleconfigsforruletarget) | On | No | Avoid multiple configs for the same rule target and config key. |
+| [AvoidMultipleGeneratorsForRuleTarget](#avoidmultiplegeneratorsforruletarget) | On | No | Avoid multiple generators for the same rule target. |
+| [AvoidMultipleSeedsInFakeSpec](#avoidmultipleseedsinfakespec) | On | No | Avoid multiple withSeed declarations in the same Fiktion spec block. |
+| [AvoidNonPropertyRuleTargets](#avoidnonpropertyruletargets) | Off | No | Avoid non-property rule targets in `fake { ... }` and `Fiktion { ... }`. |
+| [AvoidRandomInstanceInGenerator](#avoidrandominstanceingenerator) | On | Yes | Avoid Random instances inside generator lambdas. |
+| [AvoidRecursiveFakeInGenerator](#avoidrecursivefakeingenerator) | On | No | Avoid recursive fake calls in same-type generators. |
+| [AvoidRuleDeclarationsInLoops](#avoidruledeclarationsinloops) | On | No | Avoid declaring rules inside loops. |
+| [AvoidUnusedFiktionSnapshot](#avoidunusedfiktionsnapshot) | On | No | Avoid discarding Fiktion.configure snapshots. |
+| [ForbiddenGeneratorCall](#forbiddengeneratorcall) | On | No | Avoid configured calls inside generator lambdas. |
+| [PreferContainerConfigureHelpers](#prefercontainerconfigurehelpers) | On | No | Prefer configureCollection or configureMap for container materialization rules. |
+| [PreferContainerPartFakeHelpers](#prefercontainerpartfakehelpers) | On | Yes | Prefer container-part helpers in type-family generators. |
+| [PreferExplicitFakeSeedName](#preferexplicitfakeseedname) | On | Yes | Prefer explicit seed names for fake calls. |
+| [PreferFixedConfigValue](#preferfixedconfigvalue) | On | Yes | Prefer fixed config values over equal-bound config ranges. |
+| [PreferFixedDefaultProbability](#preferfixeddefaultprobability) | On | Yes | Prefer fixed generated values over zero or full default probabilities. |
+| [PreferFixedNullProbability](#preferfixednullprobability) | On | Yes | Prefer fixed generated values over zero or full null probabilities. |
+| [PreferGeneratesByForMutableValues](#prefergeneratesbyformutablevalues) | On | Yes | Prefer generator lambdas for mutable values. |
+| [PreferGeneratesForFixedValue](#prefergeneratesforfixedvalue) | On | Yes | Prefer fixed values over generators that always produce a fixed value. |
+| [PreferGeneratesInForRange](#prefergeneratesinforrange) | On | Yes | Prefer generatesIn for range generators. |
+| [PreferGeneratesOneOf](#prefergeneratesoneof) | On | Yes | Prefer generatesOneOf for oneOf generators. |
+| [PreferGroupedRuleTarget](#prefergroupedruletarget) | On | Yes | Prefer grouped blocks for repeated rule targets. |
+| [PreferIndexedFakeInTypeFamilyLoop](#preferindexedfakeintypefamilyloop) | On | Yes | Prefer indexed fake calls in type-family loops. |
+| [PreferInfixFiktionDsl](#preferinfixfiktiondsl) | On | Yes | Prefer infix Fiktion DSL declarations over dot-call syntax. |
+| [PreferNamedTypeFamilyFakeArgumentIndex](#prefernamedtypefamilyfakeargumentindex) | On | Yes | Prefer named argumentIndex in type-family fake helper calls. |
+| [PreferPropertyShorthand](#preferpropertyshorthand) | On | Yes | Prefer KProperty shorthand rule targets. |
+| [PreferRuleTargetDeclarationOrder](#preferruletargetdeclarationorder) | On | Yes | Prefer configs before generators in grouped target blocks. |
+| [PreferSeedParameter](#preferseedparameter) | On | No | Prefer fake(seed = ...) over withSeed inside a fake block. |
+| [PreferThisUsingInFakeSpec](#preferthisusinginfakespec) | On | Yes | Prefer this using ... over bare using(...) calls. |
+| [PreferTypeRuleForNonGeneric](#prefertyperulefornongeneric) | On | Yes | Prefer exact type rules over non-generic type-family rules. |
 
 ### AvoidContainerPartOnStarProjectedUnknown
 
 This rule reports `element`, `key`, and `value` targets selected from star-projected container targets such as
 `type<List<*>>().element`. Use concrete type arguments so the target type is explicit.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<List<*>>().element generates "value"
@@ -80,7 +89,7 @@ type<Map<*, *>>().key generates "key"
 type<Map<*, *>>().value generates 1
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<List<String>>().element generates "value"
@@ -88,7 +97,7 @@ type<Map<String, Int>>().key generates "key"
 type<Map<String, Int>>().value generates 1
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the correct concrete type arguments depend on the intended generated container type.
 It checks direct rule targets and does not expand type aliases.
@@ -97,11 +106,7 @@ It checks direct rule targets and does not expand type aliases.
 
 This rule reports `oneOf()` and empty `generatesOneOf` value sets because generation cannot select a value.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String>() generatesBy {
@@ -111,7 +116,7 @@ type<String>() generatesBy {
 type<String>() generatesOneOf emptyList()
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String>() generatesBy {
@@ -121,7 +126,7 @@ type<String>() generatesBy {
 type<String>() generatesOneOf listOf("a", "b")
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because it cannot infer the correct fallback value. It reports statically empty value sets.
 
@@ -131,14 +136,14 @@ This rule reports `Fiktion.configure { ... }` inside local test functions. Prefe
 or a scoped `Fiktion { ... }` instance when rules do not intentionally need to affect global top-level `fake<T>()`
 calls.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `testAnnotations` | `Test`, `kotlin.test.Test`, `org.junit.Test` | Annotation names treated as local test functions. |
 | `testNamePrefixes` | `test` | Function name prefixes treated as local test functions. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 @Test
@@ -149,7 +154,7 @@ fun `generates user`() {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 @Test
@@ -170,7 +175,7 @@ fun `generates user with scoped fiktion`() {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because migrating global configuration to per-call or scoped configuration depends on test
 intent. It only reports calls inside functions recognized by annotation or configured name prefix.
@@ -180,11 +185,7 @@ intent. It only reports calls inside functions recognized by annotation or confi
 This rule reports stored `Fiktion.configure { ... }` snapshots that are not restored later in the same block. Restore
 global configuration in `finally` when the configured state is only needed for a local scope.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fun test() {
@@ -197,7 +198,7 @@ fun test() {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fun test() {
@@ -213,7 +214,7 @@ fun test() {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because it cannot know the correct lifetime for a global configuration. It checks direct
 `val snapshot = Fiktion.configure { ... }` declarations and looks for a later `snapshot.restore(...)` call in the same
@@ -224,25 +225,21 @@ block.
 This rule reports statically invalid Fiktion config values and ranges, such as empty ranges for config keys and negative
 values for size or length config.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 this using FiktionConfig.String.length(10..1)
 this using FiktionConfig.Collection.size(-1)
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 this using FiktionConfig.String.length(1..10)
 this using FiktionConfig.Collection.size(1)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the intended valid range depends on the generated value. It checks statically visible
 numeric literals and ranges, and intentionally skips values stored in variables.
@@ -251,11 +248,7 @@ numeric literals and ranges, and intentionally skips values stored in variables.
 
 This rule reports `fake(index)` calls in type-family generators when `index` is outside the requested type arguments.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<Box<*>>() generatesBy {
@@ -263,7 +256,7 @@ typeFamily<Box<*>>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 typeFamily<Box<*>>() generatesBy {
@@ -271,7 +264,7 @@ typeFamily<Box<*>>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the correct argument index depends on generator intent. It checks direct generic
 `typeFamily` targets such as `Box<*>` and `Pair<*, *>`, but intentionally skips type aliases because PSI-only analysis
@@ -282,11 +275,7 @@ cannot expand alias targets.
 This rule reports rule targets that configure the same config key multiple times in the same scope because the later
 config replaces the earlier one.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String>() using FiktionConfig.String.length(4)
@@ -298,7 +287,7 @@ type<String>() {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String>() using FiktionConfig.String.length(8)
@@ -308,7 +297,7 @@ type<String>() {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because deciding which config value to keep depends on test intent. It checks direct config calls
 such as `FiktionConfig.String.length(8)` and import aliases such as `Config.String.length(8)`, but intentionally skips
@@ -319,11 +308,7 @@ config settings stored in variables.
 This rule reports rule targets that register multiple generators in the same scope because the later generator replaces
 the earlier one.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<Int>() generates 1
@@ -335,7 +320,7 @@ type<String>() {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Int>() generatesBy { 2 }
@@ -345,7 +330,7 @@ type<String>() {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because deciding which generator to keep depends on test intent. It checks repeated generator
 declarations in the same block and grouped target block, including `generates`, `generatesBy`, `generatesIn`, and
@@ -356,11 +341,7 @@ declarations in the same block and grouped target block, including `generates`, 
 This rule reports multiple `withSeed` declarations in the same Fiktion spec block because the later seed replaces the
 earlier one.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fake<User> {
@@ -369,13 +350,13 @@ fake<User> {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fake<User>(seed = 456)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because it cannot know which seed declaration should be kept. Use `PreferSeedParameter` when a
 single seed declaration can be moved to the `fake(seed = ...)` parameter.
@@ -386,11 +367,7 @@ This opt-in rule reports rule declarations in `fake { ... }` and `Fiktion { ... 
 property target. It is useful for teams that want local fake configuration to document the property being controlled
 instead of applying broad type, type-family, or property-name rules.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fake<User> {
@@ -400,7 +377,7 @@ fake<User> {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fake<User> {
@@ -414,7 +391,7 @@ Fiktion.configure {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 This rule is disabled by default because it constrains public Fiktion APIs that are valid and useful in many projects.
 It only reports local `fake { ... }` and scoped `Fiktion { ... }` declarations; global configuration and addon-style
@@ -429,11 +406,7 @@ generator's seed-derived `random` instead.
 Auto-correct replaces the random instance expression with `random`, including receiver positions such as
 `Random.Default.nextInt()`.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<Int>() generatesBy {
@@ -445,7 +418,7 @@ type<Int>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Int>() generatesBy {
@@ -453,7 +426,7 @@ type<Int>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only targets random instance expressions that can be replaced with the generator context `random`. Other
 non-deterministic calls are handled by `ForbiddenGeneratorCall`.
@@ -462,11 +435,7 @@ non-deterministic calls are handled by `ForbiddenGeneratorCall`.
 
 This rule reports same-type `fake<T>()` calls inside `type<T>()` generator lambdas where generation can recurse forever.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<User>() generatesBy {
@@ -474,7 +443,7 @@ type<User>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<User>() generatesBy {
@@ -482,7 +451,7 @@ type<User>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the correct stopping condition depends on the domain model. It compares direct type text
 and does not expand type aliases.
@@ -492,13 +461,13 @@ and does not expand type aliases.
 This rule reports Fiktion rule declarations inside loops because registration count and iteration order become part of
 the resulting config.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `loopCalls` | Kotlin indexed collection builders, `repeat`, and common collection traversal calls | Call names whose lambda is treated as a loop body. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 repeat(3) { index ->
@@ -510,7 +479,7 @@ values.forEach { value ->
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Int>() generatesBy {
@@ -520,7 +489,7 @@ type<Int>() generatesBy {
 type<String>() using FiktionConfig.String.length(8)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the replacement depends on whether the loop was intended to register one final rule or
 to generate different values per fake value. It checks language loops and configured loop-like calls.
@@ -530,11 +499,7 @@ to generate different values per fake value. It checks language loops and config
 This rule reports discarded `Fiktion.configure { ... }` calls. Store the returned snapshot and restore it after the test
 scope to avoid leaking global configuration.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fun test() {
@@ -544,7 +509,7 @@ fun test() {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fun test() {
@@ -560,7 +525,7 @@ fun test() {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because it cannot insert the correct restore scope. It reports discarded configure call
 statements; stored snapshots without restore calls are handled by `AvoidGlobalFiktionConfigureWithoutRestore`.
@@ -571,13 +536,13 @@ This rule reports configured calls inside generator lambdas. By default, it repo
 random APIs, blocking calls, file reads, and process APIs because generators should be deterministic, fast, and
 side-effect-free.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `calls` | Common assertions, current-time APIs, random APIs, blocking calls, file reads, and process APIs | Call names, infix operation names, or fully qualified call names to report inside generator lambdas. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<User>() generatesBy {
@@ -600,7 +565,7 @@ type<String>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Instant>() generates fixedInstant
@@ -608,7 +573,7 @@ type<Instant>() using FiktionConfig.Instant.epochSeconds(1_700_000_000L)
 type<String>() generates fixture
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because the correct replacement depends on the call. Move assertions to the test body. Replace
 current-time calls, random APIs, and side-effectful calls with fixed values, seed-derived values, typed config, or test
@@ -621,13 +586,13 @@ dot-qualified call text.
 This rule reports `typeFamily<...>() generatesBy` container generators that materialize values from `fakeElement`,
 `fakeKey`, or `fakeValue`. Prefer `configureCollection` or `configureMap` for custom container materialization.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `containerMaterializationCalls` | Kotlin collection builders and collection conversion calls | Call names allowed in a simple container materialization expression alongside `fakeElement`, `fakeKey`, and `fakeValue`. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<CustomList<*>>() generatesBy {
@@ -639,7 +604,7 @@ typeFamily<CustomMap<*, *>>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 configureCollection<CustomList<*>> { elements ->
@@ -651,7 +616,7 @@ configureMap<CustomMap<*, *>> { entries ->
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because constructor names and conversion code depend on the custom container type. It reports
 simple materialization generators that only assemble generated container parts. Add project-specific helper calls to
@@ -662,13 +627,13 @@ simple materialization generators that only assemble generated container parts. 
 This rule reports raw type-family `fake(index, argumentIndex = ...)` calls where `fakeElement`, `fakeKey`, or
 `fakeValue` should be used so container target config applies.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `indexedLoopCalls` | Kotlin indexed collection builders and `repeat` | Call names whose lambda parameter is treated as a generated element index. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<CustomMap<*, *>>() generatesBy {
@@ -676,7 +641,7 @@ typeFamily<CustomMap<*, *>>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 typeFamily<CustomMap<*, *>>() generatesBy {
@@ -684,7 +649,7 @@ typeFamily<CustomMap<*, *>>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only autocorrects explicit `argumentIndex` calls inside type-family generators. It rewrites `to` pair left and
 right sides to `fakeKey` and `fakeValue`, and non-map indexed loop calls for argument `0` to `fakeElement`.
@@ -694,11 +659,7 @@ right sides to `fakeKey` and `fakeValue`, and non-map indexed loop calls for arg
 This rule reports `fake<T>(seed)` calls that pass the seed positionally. Use `seed = ...` so the numeric argument is
 not confused with a generated value or type-family index.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fake<User>(123)
@@ -707,7 +668,7 @@ fiktion.fake<User>(456) {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fake<User>(seed = 123)
@@ -716,7 +677,7 @@ fiktion.fake<User>(seed = 456) {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule autocorrects reified `fake<T>(...)` calls with a positional first value argument. It intentionally skips
 low-level overloads such as `fake(type, 123)` because the first positional argument is not the seed.
@@ -725,25 +686,21 @@ low-level overloads such as `fake(type, 123)` because the first positional argum
 
 This rule reports Fiktion config calls that pass an equal-bound range where a fixed config value is clearer.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 this using FiktionConfig.Collection.size(2..2)
 element using FiktionConfig.Int.range(42..42)
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 this using FiktionConfig.Collection.size(2)
 element using FiktionConfig.Int.range(42)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule checks direct `FiktionConfig` calls and aliases such as `import dev.s7a.fiktion.FiktionConfig as Config`.
 It intentionally does not chase values stored in variables:
@@ -758,25 +715,21 @@ this using FiktionConfig.Collection.size(size)
 This rule reports `generates ... orDefaultAt ...` declarations whose default probability is fixed. Use the generated
 value directly for `0.0` or `0.percent`, and use `generates default` for `1.0` or `100.percent`.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 User::profile generates Profile(nickname = "generated") orDefaultAt 0.0
 User::profile generates Profile(nickname = "generated") orDefaultAt 100.percent
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 User::profile generates Profile(nickname = "generated")
 User::profile generates default
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only reports fixed probabilities attached to `generates` declarations. It intentionally skips `generatesBy`,
 `generatesOneOf`, and stored probability values. `generates default` still requires the selected constructor argument
@@ -789,25 +742,21 @@ Auto-correct adds `import dev.s7a.fiktion.default` and `import dev.s7a.fiktion.g
 This rule reports `generates ... orNullAt ...` declarations whose null probability is fixed. Use the generated value
 directly for `0.0` or `0.percent`, and use `generates null` for `1.0` or `100.percent`.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String?>() generates "value" orNullAt 0.0
 type<String?>() generates "value" orNullAt 100.percent
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String?>() generates "value"
 type<String?>() generates null
 ```
 
-#### Limitations
+**Limitations**
 
 The `1.0` and `100.percent` replacement is only reported when the rule target is explicitly nullable in PSI, such as
 `type<String?>()`, `name<String?>("name")`, or `property<User, Profile?>("profile")`, or when the generated value is
@@ -820,13 +769,13 @@ Auto-correct adds `import dev.s7a.fiktion.generates` when needed.
 
 This rule reports fixed mutable collection factory values that should be created by generator lambdas.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `mutableFactoryCalls` | `mutableListOf`, `mutableSetOf`, `mutableMapOf` | Factory call names whose results should be generated inside `generatesBy`. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<MutableList<String>>() generates mutableListOf("value")
@@ -834,7 +783,7 @@ type<MutableSet<String>>() generates mutableSetOf("value")
 type<MutableMap<String, Int>>() generates mutableMapOf("key" to 1)
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<MutableList<String>>() generatesBy { mutableListOf("value") }
@@ -842,7 +791,7 @@ type<MutableSet<String>>() generatesBy { mutableSetOf("value") }
 type<MutableMap<String, Int>>() generatesBy { mutableMapOf("key" to 1) }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only reports direct `mutableListOf`, `mutableSetOf`, and `mutableMapOf` calls passed to `generates`:
 
@@ -859,7 +808,7 @@ This rule reports Fiktion generator expressions that always produce a fixed lite
 It covers constant `generatesBy` lambdas, single-literal `oneOf` lambdas, and direct single-value `generatesOneOf`
 expressions such as `generatesOneOf listOf(1)` and `generatesOneOf setOf(1)`.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
@@ -868,7 +817,7 @@ expressions such as `generatesOneOf listOf(1)` and `generatesOneOf setOf(1)`.
 | `singleGeneratesOneOf` | `true` | Report direct single-value `generatesOneOf` expressions. |
 | `includeNull` | `true` | Include fixed `null` values. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<Int>() generatesBy { 42 }
@@ -877,7 +826,7 @@ type<Int>() generatesBy { oneOf(1) }
 type<Int>() generatesOneOf listOf(1)
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Int>() generates 42
@@ -885,7 +834,7 @@ type<String>() generates "value"
 type<Int>() generates 1
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only reports fixed literal values, including numbers, booleans, `null`, simple signed literals, and
 non-interpolated strings. It intentionally skips expressions such as `"value-$seed"`, `oneOf(value)`,
@@ -901,11 +850,7 @@ same intent more directly.
 
 Auto-correct adds `import dev.s7a.fiktion.generatesIn` when needed.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<Int>() generatesBy {
@@ -913,13 +858,13 @@ type<Int>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Int>() generatesIn 1..10
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only autocorrects direct range generator calls whose range expression can be moved safely. It preserves imports
 where possible and adds `dev.s7a.fiktion.generatesIn` when needed.
@@ -934,11 +879,7 @@ The rule intentionally skips single-argument `oneOf(value)` calls because Kotlin
 
 Auto-correct adds `import dev.s7a.fiktion.generatesOneOf` when needed.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String>() generatesBy {
@@ -946,13 +887,13 @@ type<String>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String>() generatesOneOf listOf("a", "b")
 ```
 
-#### Limitations
+**Limitations**
 
 The rule intentionally skips single-argument `oneOf(value)` calls because overload resolution can change the generated
 value type. Auto-correct adds `dev.s7a.fiktion.generatesOneOf` when needed.
@@ -961,11 +902,7 @@ value type. Auto-correct adds `dev.s7a.fiktion.generatesOneOf` when needed.
 
 This rule reports adjacent rules for the same target where a target block keeps related declarations together.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<User>() using FiktionConfig.String.length(10)
@@ -978,7 +915,7 @@ name<String>("email") using FiktionConfig.String.length(24)
 name<String>("email") generatesBy { "user@example.test" }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<User>() {
@@ -997,7 +934,7 @@ name<String>("email").invoke {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only groups adjacent rules with the same source-level target text and only when no comments or other statements
 appear between them. It preserves the original target notation, so property references such as `User::id generates ...`
@@ -1010,13 +947,13 @@ Auto-correct adds `import dev.s7a.fiktion.invoke` when needed for grouped `type<
 This rule reports `fake(argumentIndex)` calls inside type-family loop lambdas where the loop index should be used as
 `FakeContext.index`.
 
-#### Configuration options:
+**Configuration options**
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `indexedLoopCalls` | Kotlin indexed collection builders and `repeat` | Call names whose lambda parameter is treated as a generated element index. |
 
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<Box<*>>() generatesBy {
@@ -1024,7 +961,7 @@ typeFamily<Box<*>>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 typeFamily<Box<*>>() generatesBy {
@@ -1032,7 +969,7 @@ typeFamily<Box<*>>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only autocorrects direct integer literal calls such as `fake(0)` inside single-parameter or implicit-`it` loop
 lambdas. It intentionally leaves `fakeElement`, `fakeKey`, and `fakeValue` unchanged.
@@ -1042,11 +979,7 @@ lambdas. It intentionally leaves `fakeElement`, `fakeKey`, and `fakeValue` uncha
 This rule reports Fiktion DSL declarations written with dot-call syntax when the infix DSL form is available. Prefer the
 infix form so generated code follows the same Fiktion style everywhere.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String>().generates("value")
@@ -1054,7 +987,7 @@ property(User::id).generatesBy { "user-id" }
 this.using(FiktionConfig.String.length(8))
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String>() generates "value"
@@ -1062,7 +995,7 @@ property(User::id) generatesBy { "user-id" }
 this using FiktionConfig.String.length(8)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule autocorrects dot calls on recognized Fiktion rule targets, callable property references, and `this`. It skips
 other receivers to avoid rewriting unrelated APIs with the same method names.
@@ -1073,11 +1006,7 @@ This rule reports type-family `fake`, `fakeElement`, `fakeKey`, and `fakeValue` 
 `argumentIndex` parameter positionally. Prefer the named argument so generated code does not confuse the loop index with
 the requested type-argument index.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<Pair<*, *>>() generatesBy {
@@ -1085,7 +1014,7 @@ typeFamily<Pair<*, *>>() generatesBy {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 typeFamily<Pair<*, *>>() generatesBy {
@@ -1093,7 +1022,7 @@ typeFamily<Pair<*, *>>() generatesBy {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule autocorrects direct positional second arguments on type-family fake helper calls inside `generatesBy` bodies.
 It does not report calls outside type-family generators.
@@ -1102,25 +1031,21 @@ It does not report calls outside type-family generators.
 
 This rule reports `property(User::id)` rule targets where the KProperty shorthand `User::id` can be used directly.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 property(User::id) generates "user-id"
 property(User::id) using FiktionConfig.String.length(8)
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 User::id generates "user-id"
 User::id using FiktionConfig.String.length(8)
 ```
 
-#### Limitations
+**Limitations**
 
 The rule only rewrites direct `property(User::id)` targets. Auto-correct preserves the original operation and imports.
 
@@ -1129,11 +1054,7 @@ The rule only rewrites direct `property(User::id)` targets. Auto-correct preserv
 This rule reports grouped target blocks where generator declarations appear before config declarations. Declare configs
 first, then generators, so blocks have a stable order.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 type<String> {
@@ -1142,7 +1063,7 @@ type<String> {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<String> {
@@ -1151,7 +1072,7 @@ type<String> {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule autocorrects simple grouped target blocks that contain only `this using ...` and `this generates...`
 declarations. When other statements are mixed into the block, it reports the ordering issue but leaves the code
@@ -1162,11 +1083,7 @@ unchanged.
 This rule reports `fake<T> { withSeed(...) }` when a single seed declaration in the fake block can be passed directly as
 `fake<T>(seed = ...)`. Blocks with multiple `withSeed` declarations are left to `AvoidMultipleSeedsInFakeSpec`.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fake<User> {
@@ -1175,7 +1092,7 @@ fake<User> {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fake<User>(seed = 123) {
@@ -1183,7 +1100,7 @@ fake<User>(seed = 123) {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule is report-only because it does not currently rewrite the `fake` call and remove the block statement. It reports
 only blocks with exactly one `withSeed` declaration; blocks with multiple seed declarations are handled by
@@ -1194,11 +1111,7 @@ only blocks with exactly one `withSeed` declaration; blocks with multiple seed d
 This rule reports bare `using(...)` calls in Fiktion spec blocks. Use `this using ...` so config declarations have the
 same explicit receiver shape as generated grouped target blocks.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 fake<String> {
@@ -1206,7 +1119,7 @@ fake<String> {
 }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 fake<String> {
@@ -1214,7 +1127,7 @@ fake<String> {
 }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule autocorrects single-argument bare `using(...)` calls. Two-argument overloads such as `using(key, value)` are
 skipped because preserving the exact config call shape requires more context.
@@ -1223,23 +1136,19 @@ skipped because preserving the exact config call shape requires more context.
 
 This rule reports `typeFamily<T>()` calls that do not need type-family matching because `T` is not generic.
 
-#### Configuration options:
-
-This rule has no configuration options.
-
-#### Noncompliant Code:
+**Reported**
 
 ```kotlin
 typeFamily<Boolean>() generatesBy { true }
 ```
 
-#### Compliant Code:
+**Suggested change**
 
 ```kotlin
 type<Boolean>() generatesBy { true }
 ```
 
-#### Limitations
+**Limitations**
 
 The rule intentionally does not report generic type-family targets:
 
