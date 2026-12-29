@@ -18,7 +18,10 @@ Use short, descriptive titles without agent-specific prefixes. Keep changes focu
 
 ## Dependency Updates
 
-Renovate is configured to open dependency update pull requests against `release/0.x`.
+Renovate opens dependency updates against `release/0.x`. When a Kotlin or add-on update changes
+the JavaScript dependencies, run `./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock`
+and include the changes under `kotlin-js-store/`. Gradle manages those locks for Kotlin/JS
+and Wasm. The documentation site uses pnpm.
 
 ## Documentation
 

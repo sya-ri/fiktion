@@ -2,12 +2,12 @@ package dev.s7a.fiktion.addon.kotlinx.datetime
 
 import dev.s7a.fiktion.FiktionConfig
 import kotlin.ranges.ClosedRange
+import kotlin.time.Instant as KotlinInstant
 import kotlinx.datetime.DatePeriod as KotlinxDatePeriod
 import kotlinx.datetime.DateTimePeriod as KotlinxDateTimePeriod
 import kotlinx.datetime.LocalDate as KotlinxLocalDate
 import kotlinx.datetime.LocalTime as KotlinxLocalTime
 import kotlinx.datetime.UtcOffset as KotlinxUtcOffset
-import kotlin.time.Instant as KotlinInstant
 
 /**
  * Typed generator configuration keys for the kotlinx-datetime add-on.

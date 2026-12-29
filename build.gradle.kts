@@ -35,7 +35,7 @@ dokka {
     }
 }
 
-val prepareDokkaVersioning by tasks.registering {
+val prepareDokkaVersioning = tasks.register("prepareDokkaVersioning") {
     doLast {
         dokkaOlderVersionsDir.get().asFile.mkdirs()
     }
