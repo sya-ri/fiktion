@@ -2,10 +2,7 @@ package dev.s7a.fiktion.detekt
 
 import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
-import dev.detekt.api.Entity
-import dev.detekt.api.Finding
 import dev.detekt.api.Rule
-import dev.detekt.api.config
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtConstantExpression
@@ -25,43 +22,16 @@ public class PreferContainerPartFakeHelpers(
         description = "Prefer container-part fake helpers in type-family generators.",
     ),
     AutoCorrectable {
-    private val replacements = mutableListOf<TextReplacement>()
-    private val indexedLoopCalls: Set<String> by config(DEFAULT_INDEXED_LOOP_CALLS.toList()) { calls -> calls.toSet() }
+    private val indexedLoopCalls by indexedLoopCallsConfig()
 
-    override fun preVisit(root: KtFile) {
-        replacements.clear()
+    override fun visit(root: KtFile) {
+        checkTypeFamilyFakeCalls(root, "so container target config applies", ::containerPartReplacement)
     }
 
-    override fun visitCallExpression(expression: KtCallExpression) {
-        super.visitCallExpression(expression)
-
-        if (!expression.hasCallee(FiktionCall.Fake)) return
-        if (!expression.isInsideTypeFamilyGeneratesBy()) return
-
-        val arguments = expression.fakeArguments() ?: return
-        val helper = expression.containerPartFakeHelper(arguments.argumentIndex, indexedLoopCalls) ?: return
-        val replacement = "${helper.text}(${arguments.indexText})"
-
-        report(
-            Finding(
-                entity = Entity.from(expression),
-                message = "Use `$replacement` instead of `${expression.text}` so container target config applies.",
-            ),
-        )
-        if (autoCorrect) {
-            replacements +=
-                TextReplacement(
-                    startOffset = expression.textRange.startOffset,
-                    endOffset = expression.textRange.endOffset,
-                    text = replacement,
-                )
-        }
-    }
-
-    override fun postVisit(root: KtFile) {
-        if (autoCorrect) {
-            root.applyReplacements(replacements)
-        }
+    private fun containerPartReplacement(expression: KtCallExpression): String? {
+        val arguments = expression.fakeArguments() ?: return null
+        val helper = expression.containerPartFakeHelper(arguments.argumentIndex, indexedLoopCalls) ?: return null
+        return "${helper.text}(${arguments.indexText})"
     }
 }
 

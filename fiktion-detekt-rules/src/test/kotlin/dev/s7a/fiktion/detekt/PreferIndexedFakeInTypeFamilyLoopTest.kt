@@ -8,6 +8,7 @@ import dev.detekt.test.lint
 import dev.detekt.test.utils.compileContentForTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class PreferIndexedFakeInTypeFamilyLoopTest {
     private val rule = PreferIndexedFakeInTypeFamilyLoop(Config.empty)
@@ -105,6 +106,15 @@ class PreferIndexedFakeInTypeFamilyLoopTest {
             "Use `fake(index, argumentIndex = 0)` instead of `fake(0)` to vary fake index in the loop.",
             findings.single().message,
         )
+    }
+
+    @Test
+    fun `reports the indexed replacement without editing when auto correction is disabled`() {
+        val file = compileContentForTest("fun setup() { typeFamily<Box<*>>() generatesBy { List(2) { fake(0) } } }")
+        val reportOnly = PreferIndexedFakeInTypeFamilyLoop(TestConfig(AUTO_CORRECT_KEY to false))
+
+        assertEquals(1, reportOnly.lint(file).size)
+        assertNull(file.modifiedText)
     }
 
     @Test
