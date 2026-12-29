@@ -7,8 +7,8 @@ Fiktion uses a stable `main` branch and release-line development branches.
 - `main` points at the latest published release.
 - `release/0.x` is the development branch for the current pre-1.0 release line.
 - Feature, fix, and dependency update pull requests should target `release/0.x`.
-- Release preparation is merged into `release/0.x` first, then `main` is advanced to the published release commit after artifacts are published.
-- A publish pull request from `release/0.x` to `main` is created automatically when `release/0.x` is updated.
+- Each push to `release/0.x` opens or updates a publish pull request to `main`.
+- Merging that pull request triggers the documentation deployment. For a release, [publish the artifacts](#publishing) from the merge commit.
 
 ## Pull Requests
 
