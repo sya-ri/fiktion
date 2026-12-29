@@ -57,8 +57,9 @@
 }
 
 @media (max-width: 639px) {
-  .home-example pre code {
+  .vp-doc .home-example pre code {
     white-space: pre-wrap;
     font-size: 13px;
+    padding-right: 12px;
   }
 }
