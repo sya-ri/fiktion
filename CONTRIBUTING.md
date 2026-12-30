@@ -67,11 +67,11 @@ and verify it with `gh actions-lock --no-fix`.
 
 ## Quality Checks
 
-The JVM example uses the published Fiktion 0.6.3 plugin and Kotlin 2.4.x.
-Run it with `./gradlew -p examples/jvm-basic test`.
+The JVM example resolves the plugin and core library from their public repositories.
+After publishing, run `./gradlew -p examples/jvm-basic test` to check the release.
 
-The development build targets Kotlin 2.5.0 and Detekt 2.0.0-alpha.8. Test compiler changes
-against locally built artifacts using the same Kotlin version as the CI matrix.
+Before publishing, test compiler changes against locally built artifacts using the same
+Kotlin version as the CI matrix.
 
 ```sh
 ./gradlew publishToMavenLocal

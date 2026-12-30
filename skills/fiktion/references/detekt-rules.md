@@ -3,16 +3,16 @@
 ## Install
 
 Apply Detekt in the consumer module before adding the optional rule set. Use the
-project's existing plugin declaration if present. Fiktion 0.6.3 targets Detekt
-2.0.0-alpha.3. Check the Detekt version before relying on auto-correction.
+project's existing plugin declaration if present. Fiktion 0.7.0 targets Detekt
+2.0.0-alpha.8. Check the Detekt version before relying on auto-correction.
 
 ```kotlin
 plugins {
-    id("dev.detekt") version "2.0.0-alpha.3"
+    id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 dependencies {
-    detektPlugins("dev.s7a:fiktion-detekt-rules:0.6.3")
+    detektPlugins("dev.s7a:fiktion-detekt-rules:0.7.0")
 }
 ```
 

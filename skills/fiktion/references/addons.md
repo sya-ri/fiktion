@@ -10,9 +10,9 @@ Use the same release as `fiktion-core`. Keep just the lines for the libraries yo
 
 ```kotlin
 dependencies {
-    testImplementation("dev.s7a:fiktion-addon-java:0.6.3")
-    testImplementation("dev.s7a:fiktion-addon-arrow-core:0.6.3")
-    testImplementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.6.3")
+    testImplementation("dev.s7a:fiktion-addon-java:0.7.0")
+    testImplementation("dev.s7a:fiktion-addon-arrow-core:0.7.0")
+    testImplementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.7.0")
 }
 ```
 
@@ -23,11 +23,11 @@ belongs in the JVM source set.
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("dev.s7a:fiktion-addon-arrow-core:0.6.3")
-            implementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.6.3")
+            implementation("dev.s7a:fiktion-addon-arrow-core:0.7.0")
+            implementation("dev.s7a:fiktion-addon-kotlinx-datetime:0.7.0")
         }
         jvmTest.dependencies {
-            implementation("dev.s7a:fiktion-addon-java:0.6.3")
+            implementation("dev.s7a:fiktion-addon-java:0.7.0")
         }
     }
 }
@@ -101,7 +101,8 @@ val zoneId = Fiktion {
 ```
 
 `KotlinxDatetimeFiktionConfig` also exposes clock fields, UTC offset hours, period components
-and instant seconds and nanoseconds. By default the day ranges from 1 to 28. If you widen it,
+and instant seconds and nanoseconds. For the instant generator, use `kotlin.time.Instant`
+with kotlinx-datetime 0.9.1. By default the day ranges from 1 to 28. If you widen it,
 pick a month and year that allow every candidate date. The available time zone IDs depend on
 the platform. The example uses the add-on's `timeZone()` helper to avoid a
 [JVM metadata error](troubleshooting.md#time-zones-on-the-jvm).

@@ -37,7 +37,7 @@ Version-bearing locations are intentionally split by purpose:
 Use targeted searches instead of broad blind replacement:
 
 ```bash
-rg -n "0\\.2\\.1|v0\\.2\\.1" README.md CONTRIBUTING.md docs fiktion-detekt-rules/README.md CHANGELOG.md .codex/skills skills build.gradle.kts examples compatibility .github/workflows gradle -g '!**/build/**'
+rg -n "0\\.7\\.0" README.md CONTRIBUTING.md docs fiktion-detekt-rules/README.md CHANGELOG.md .codex/skills skills build.gradle.kts examples compatibility .github/workflows gradle -g '!**/build/**'
 ```
 
 Adjust the old version in the search pattern to match the release being replaced.
@@ -45,7 +45,7 @@ Adjust the old version in the search pattern to match the release being replaced
 Also search for the Kotlin compiler line when the release changes Kotlin compatibility:
 
 ```bash
-rg -n "2\\.4\\.0|2\\.4\\.x|consumer.kotlin.version" CONTRIBUTING.md docs skills compatibility .github/workflows gradle -g '!**/build/**'
+rg -n "2\\.5\\.0|2\\.5\\.x|consumer\\.kotlin\\.version" CONTRIBUTING.md docs skills compatibility .github/workflows gradle -g '!**/build/**'
 ```
 
 ## Release Order

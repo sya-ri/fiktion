@@ -5,7 +5,7 @@ Set the status in `fake<Order>()` and let Fiktion construct the rest.
 
 ## Set up Gradle
 
-The examples use Fiktion 0.6.3, Kotlin 2.4.21 and JDK 25. Run Gradle with JDK 25 and use the same
+The examples use Fiktion 0.7.0, Kotlin 2.5.0 and JDK 25. Run Gradle with JDK 25 and use the same
 Fiktion version for the plugin, core and any add-ons. The Gradle plugin enables Kotlin compiler
 support in test compilations. The core library provides `fake` and the rule DSL at runtime.
 
@@ -34,12 +34,12 @@ In the module that compiles your tests, add the plugin and dependencies to `buil
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.4.21"
-    id("dev.s7a.fiktion") version "0.6.3"
+    kotlin("jvm") version "2.5.0"
+    id("dev.s7a.fiktion") version "0.7.0"
 }
 
 dependencies {
-    testImplementation("dev.s7a:fiktion-core:0.6.3")
+    testImplementation("dev.s7a:fiktion-core:0.7.0")
     testImplementation(kotlin("test"))
 }
 
@@ -57,8 +57,8 @@ the test across targets. This example uses JVM and JavaScript with Node.js.
 
 ```kotlin
 plugins {
-    kotlin("multiplatform") version "2.4.21"
-    id("dev.s7a.fiktion") version "0.6.3"
+    kotlin("multiplatform") version "2.5.0"
+    id("dev.s7a.fiktion") version "0.7.0"
 }
 
 kotlin {
@@ -69,7 +69,7 @@ kotlin {
     }
     sourceSets {
         commonTest.dependencies {
-            implementation("dev.s7a:fiktion-core:0.6.3")
+            implementation("dev.s7a:fiktion-core:0.7.0")
             implementation(kotlin("test"))
         }
     }
@@ -151,10 +151,10 @@ the project-wide switches.
 
 ## Kotlin compatibility
 
-Fiktion 0.6.3 supports Kotlin 2.4.x. Its compiler plugin depends on Kotlin's compiler APIs,
-so keep your project on that Kotlin line while using 0.6.3. The
+Fiktion's compiler plugin depends on Kotlin's compiler APIs. The
 [consumer check](https://github.com/sya-ri/fiktion/tree/main/compatibility/jvm-consumer)
-tests the next release against Kotlin 2.5.0.
+runs against Kotlin 2.5.0. If your project uses Kotlin 2.4.x, keep the Fiktion plugin,
+core and add-ons at 0.6.3 until you upgrade Kotlin.
 
 During 0.x, the project aims to keep the test DSL, add-on installation and generator helpers
 source-compatible across patch releases. Lower-level APIs marked `@ExperimentalFiktionApi`,
