@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -17,7 +18,8 @@ public class PreferPropertyShorthand(
 ) : Rule(
         config = config,
         description = "Prefer KProperty shorthand Fiktion rule targets.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
 
     override fun preVisit(root: KtFile) {

@@ -15,7 +15,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
-    "parse5": "8.0.0",
+    "parse5": "8.1.1",
     "vitepress": "1.6.4"
   }
 }

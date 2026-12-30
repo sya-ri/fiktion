@@ -1,10 +1,8 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
-import dev.detekt.api.Entity
-import dev.detekt.api.Finding
 import dev.detekt.api.Rule
-import dev.detekt.api.config
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtLambdaExpression
@@ -18,44 +16,18 @@ public class PreferIndexedFakeInTypeFamilyLoop(
 ) : Rule(
         config = config,
         description = "Prefer indexed fake calls in type-family loops.",
-    ) {
-    private val replacements = mutableListOf<TextReplacement>()
-    private val indexedLoopCalls: Set<String> by config(DEFAULT_INDEXED_LOOP_CALLS.toList()) { calls -> calls.toSet() }
+    ),
+    AutoCorrectable {
+    private val indexedLoopCalls by indexedLoopCallsConfig()
 
-    override fun preVisit(root: KtFile) {
-        replacements.clear()
+    override fun visit(root: KtFile) {
+        checkTypeFamilyFakeCalls(root, "to vary fake index in the loop", ::indexedReplacement)
     }
 
-    override fun visitCallExpression(expression: KtCallExpression) {
-        super.visitCallExpression(expression)
-
-        if (!expression.hasCallee(FiktionCall.Fake)) return
-        if (!expression.isInsideTypeFamilyGeneratesBy()) return
-
-        val loopIndex = expression.containingLoopIndexName(indexedLoopCalls) ?: return
-        val argumentIndex = expression.singleIntegerLiteralArgumentText() ?: return
-        val replacement = "${expression.calleeExpression?.text ?: return}($loopIndex, argumentIndex = $argumentIndex)"
-
-        report(
-            Finding(
-                entity = Entity.from(expression),
-                message = "Use `$replacement` instead of `${expression.text}` to vary fake index in the loop.",
-            ),
-        )
-        if (autoCorrect) {
-            replacements +=
-                TextReplacement(
-                    startOffset = expression.textRange.startOffset,
-                    endOffset = expression.textRange.endOffset,
-                    text = replacement,
-                )
-        }
-    }
-
-    override fun postVisit(root: KtFile) {
-        if (autoCorrect) {
-            root.applyReplacements(replacements)
-        }
+    private fun indexedReplacement(expression: KtCallExpression): String? {
+        val loopIndex = expression.containingLoopIndexName(indexedLoopCalls) ?: return null
+        val argumentIndex = expression.singleIntegerLiteralArgumentText() ?: return null
+        return "${expression.calleeExpression?.text ?: return null}($loopIndex, argumentIndex = $argumentIndex)"
     }
 }
 

@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -19,7 +20,8 @@ public class PreferGeneratesOneOf(
 ) : Rule(
         config = config,
         description = "Prefer generatesOneOf for Fiktion oneOf generators.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
     private val requiredImports = mutableSetOf<String>()
 

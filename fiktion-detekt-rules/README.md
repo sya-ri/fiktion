@@ -6,8 +6,8 @@ generators for the same property or a global configuration left behind by a test
 ## Install
 
 Apply [Detekt](https://detekt.dev/docs/gettingstarted/gradle/) in the module that contains
-your tests. Fiktion builds the rules against the Detekt 2 API. The following example uses
-the same Detekt version as the rules module.
+your tests. Fiktion 0.6.3 uses the Detekt 2.0.0-alpha.3 API. Later Detekt releases changed
+how rules opt in to auto-correction, so use the matching plugin version for this release.
 
 ```kotlin
 plugins {

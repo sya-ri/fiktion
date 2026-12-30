@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
+import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrTypeOperatorCall
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.AbstractIrTypeSubstitutor
@@ -262,11 +263,7 @@ internal class FiktionGeneratedMetadataCollector {
     private fun IrCall.factoryMetadataCandidate(): FiktionGeneratedObjectFactoryMetadataCandidate? {
         if (symbol.owner.fqNameWhenAvailable?.asString() != FIKTION_CONSTRUCTS_BY_FUNCTION) return null
         val factoryParameter = symbol.owner.parameters.single { parameter -> parameter.kind == IrParameterKind.Regular }
-        val factory =
-            arguments[factoryParameter]
-                ?.factoryFunctionReference()
-                ?.symbol
-                ?.owner as? IrSimpleFunction ?: return null
+        val factory = arguments[factoryParameter]?.factoryFunction() ?: return null
         if (factory.hasUnsupportedFactoryParameters()) return null
         val type = typeArguments.singleOrNull() ?: factory.returnType
         if (factory.returnType.isNullable() && !type.isNullable()) return null
@@ -300,11 +297,12 @@ internal class FiktionGeneratedMetadataCollector {
      * Returns a callable reference passed directly or through a local typed value.
      */
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrExpression.factoryFunctionReference(): IrFunctionReference? =
+    private fun IrExpression.factoryFunction(): IrSimpleFunction? =
         when (this) {
-            is IrFunctionReference -> this
-            is IrGetValue -> (symbol.owner as? IrVariable)?.initializer?.factoryFunctionReference()
-            is IrTypeOperatorCall -> argument.factoryFunctionReference()
+            is IrRichFunctionReference -> reflectionTargetSymbol?.owner as? IrSimpleFunction
+            is IrFunctionReference -> symbol.owner as? IrSimpleFunction
+            is IrGetValue -> (symbol.owner as? IrVariable)?.initializer?.factoryFunction()
+            is IrTypeOperatorCall -> argument.factoryFunction()
             else -> null
         }
 

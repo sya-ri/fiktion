@@ -5,7 +5,7 @@ Set the status in `fake<Order>()` and let Fiktion construct the rest.
 
 ## Set up Gradle
 
-The examples use Fiktion 0.6.3, Kotlin 2.4.0 and JDK 25. Run Gradle with JDK 25 and use the same
+The examples use Fiktion 0.6.3, Kotlin 2.4.21 and JDK 25. Run Gradle with JDK 25 and use the same
 Fiktion version for the plugin, core and any add-ons. The Gradle plugin enables Kotlin compiler
 support in test compilations. The core library provides `fake` and the rule DSL at runtime.
 
@@ -34,7 +34,7 @@ In the module that compiles your tests, add the plugin and dependencies to `buil
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.4.0"
+    kotlin("jvm") version "2.4.21"
     id("dev.s7a.fiktion") version "0.6.3"
 }
 
@@ -57,7 +57,7 @@ the test across targets. This example uses JVM and JavaScript with Node.js.
 
 ```kotlin
 plugins {
-    kotlin("multiplatform") version "2.4.0"
+    kotlin("multiplatform") version "2.4.21"
     id("dev.s7a.fiktion") version "0.6.3"
 }
 
@@ -151,10 +151,10 @@ the project-wide switches.
 
 ## Kotlin compatibility
 
-Fiktion 0.6.3 supports Kotlin 2.4.x. The [consumer check](https://github.com/sya-ri/fiktion/tree/main/compatibility/jvm-consumer)
-uses Kotlin 2.4.0. Kotlin 2.2.x and 2.3.x are unsupported because the compiler plugin uses Kotlin
-compiler APIs that differ across compiler versions. Check the supported Kotlin line before changing
-your project's Kotlin version.
+Fiktion 0.6.3 supports Kotlin 2.4.x. Its compiler plugin depends on Kotlin's compiler APIs,
+so keep your project on that Kotlin line while using 0.6.3. The
+[consumer check](https://github.com/sya-ri/fiktion/tree/main/compatibility/jvm-consumer)
+tests the next release against Kotlin 2.5.0.
 
 During 0.x, the project aims to keep the test DSL, add-on installation and generator helpers
 source-compatible across patch releases. Lower-level APIs marked `@ExperimentalFiktionApi`,
