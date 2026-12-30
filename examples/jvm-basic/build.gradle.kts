@@ -1,10 +1,10 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    id("dev.s7a.fiktion") version "0.6.3"
+    kotlin("jvm") version "2.5.0"
+    id("dev.s7a.fiktion") version "0.7.0"
 }
 
 dependencies {
-    testImplementation("dev.s7a:fiktion-core:0.6.3")
+    testImplementation("dev.s7a:fiktion-core:0.7.0")
     testImplementation(kotlin("test"))
 }
 

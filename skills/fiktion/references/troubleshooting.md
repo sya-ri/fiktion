@@ -58,11 +58,9 @@ name per line.
 
 ### Time zones on the JVM
 
-With Fiktion 0.6.3 and JDK 25, a direct `fake<kotlinx.datetime.TimeZone>()` call can
-cause an `IllegalAccessError` for `java.time.ZoneRegion`. It can surface in another test
-when Fiktion registers the compilation's metadata. Use the
-[datetime add-on's `timeZone()` helper](addons.md#kotlinx-datetime) inside a generator
-if you need a zone ID.
+If `fake<kotlinx.datetime.TimeZone>()` triggers an `IllegalAccessError` for
+`java.time.ZoneRegion` on JDK 25, use the [datetime add-on's `timeZone()` helper](addons.md#kotlinx-datetime)
+inside a generator. You may see the error in another test when Fiktion registers the compilation's metadata.
 
 ## A property rule has no effect
 

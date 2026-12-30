@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.0
+
+- Updated the compiler plugin for Kotlin 2.5.0. Projects on Kotlin 2.4.x should stay on Fiktion 0.6.3.
+- Fixed JVM metadata initialization for `constructsBy` factories declared in another module. Global configuration and
+  add-ons can register these factories before the first `fake` call.
+- Updated the datetime add-on to kotlinx-datetime 0.9.1. Import `kotlin.time.Instant` for its instant generator and
+  configuration keys. Time zone generation now uses `TimeZoneContext.System`.
+- Updated the Arrow add-on to Arrow Core 2.4.0 and the optional rules to Detekt 2.0.0-alpha.8.
+
 ## v0.6.3
 
 - Changed compiler-generated metadata registration to run when `constructsBy` factory declarations are configured, so

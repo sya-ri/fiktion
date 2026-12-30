@@ -6,16 +6,16 @@ generators for the same property or a global configuration left behind by a test
 ## Install
 
 Apply [Detekt](https://detekt.dev/docs/gettingstarted/gradle/) in the module that contains
-your tests. Fiktion 0.6.3 uses the Detekt 2.0.0-alpha.3 API. Later Detekt releases changed
-how rules opt in to auto-correction, so use the matching plugin version for this release.
+your tests. Use Detekt 2.0.0-alpha.8 with Fiktion 0.7.0 so that the rules and plugin
+use the same auto-correction API.
 
 ```kotlin
 plugins {
-    id("dev.detekt") version "2.0.0-alpha.3"
+    id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 dependencies {
-    detektPlugins("dev.s7a:fiktion-detekt-rules:0.6.3")
+    detektPlugins("dev.s7a:fiktion-detekt-rules:0.7.0")
 }
 ```
 
