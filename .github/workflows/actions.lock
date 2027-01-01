@@ -17,6 +17,9 @@ workflows:
         - 'pnpm/action-setup@v6'
     '.github/workflows/publish-pr.yml':
         - 'actions/checkout@v7'
+    '.github/workflows/publish-release.yml':
+        - 'actions/checkout@v7'
+        - 'actions/setup-java@v6'
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'
