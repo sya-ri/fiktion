@@ -1,5 +1,6 @@
 package dev.s7a.fiktion.detekt
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -17,7 +18,8 @@ public class PreferGroupedRuleTarget(
 ) : Rule(
         config = config,
         description = "Prefer grouping rules for the same Fiktion rule target.",
-    ) {
+    ),
+    AutoCorrectable {
     private val replacements = mutableListOf<TextReplacement>()
     private var needsInvokeImport = false
 

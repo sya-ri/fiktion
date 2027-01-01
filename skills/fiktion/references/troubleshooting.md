@@ -1,163 +1,108 @@
-# Fiktion Troubleshooting
+# Troubleshooting
 
 ## CannotGenerateException
 
-Typical cause: no built-in, add-on, explicit rule, or generated metadata can create the requested type.
+Read the causes down to the failing type. The outer exception may name the order being
+created, while the innermost exception identifies the customer field that needs a rule.
+For a missing generator, the message includes the requested type, property path or
+container part when available, the active configuration and suggested rules.
 
-Fixes:
+| What failed | What to try |
+| --- | --- |
+| An ordinary Kotlin class | [Check the plugin and source set](getting-started.md#choose-which-compilations-use-fiktion). Call `fake<YourClass>()` directly in that compilation. |
+| A request hidden behind a generic helper | Replace the helper call temporarily with a direct, concrete request. If that works, move the call into a helper that names the actual model. |
+| An interface or abstract class | [Supply a concrete implementation](types.md#supply-an-implementation) for that field or type. |
+| A private constructor | [Select a factory](types.md#use-a-factory) and target the factory's input names and types. |
+| A sealed hierarchy with no candidates | Ensure the plugin can see concrete leaves in the compilation, or choose a value explicitly. |
+| A value class | Check the underlying type and [target its constructor value](types.md#value-classes) if needed. |
+| An external library type | [Add the matching dependency](addons.md#choose-the-test-dependency) to the test compilation. |
+| `Array<T>` | Use the compiler plugin and a concrete call such as `fake<Array<String>>()`. The runtime alone lacks the element construction metadata for generic arrays. |
+| A missing type argument | Replace a star projection in the request with a concrete type. Check the [argument index](addons.md#generic-types) in a custom generator. |
 
-- Ensure the Gradle plugin is applied and enabled for the source set.
-- Ensure `fiktion-core` is on the test/runtime classpath.
-- Call `fake<T>()` or `Fiktion.fake<T>()` directly from a compiler-plugin-enabled source set when relying on generated metadata. Wrapper functions around `fake<T>()` are not metadata collection entry points, so metadata for `T` may not be generated.
-- Add missing add-on dependency, e.g. `fiktion-addon-java` for common JVM types or `fiktion-addon-kotlinx-datetime`
-  for `kotlinx-datetime` types.
-- For unsupported shapes such as abstract classes, interfaces, annotation classes, inner classes, private/protected
-  primary constructors, or vararg constructor parameters, provide an explicit rule.
-- Add an explicit rule:
+For example, if `Delivery.address` requires an implementation, fix just that property.
+This keeps other uses of the interface independent.
 
 ```kotlin
-Fiktion {
-    type<UnsupportedType>() generatesBy {
-        UnsupportedType(...)
-    }
+import dev.s7a.fiktion.*
+
+interface Address
+data class Street(val name: String) : Address
+data class Delivery(val address: Address)
+
+val delivery = fake<Delivery> {
+    Delivery::address generates Street("Maple Street")
 }
 ```
 
-- For interfaces/abstract types, target the property or type and generate a concrete implementation.
-- For private/protected constructors or no primary constructor, provide a factory rule.
+## The build cannot resolve Fiktion
 
-## Add-On Type Still Fails
+If Gradle cannot find the plugin, check `pluginManagement.repositories` for the Gradle
+Plugin Portal. For a missing test artifact, check Maven Central and the dependency scope.
+If the plugin loads but reports incompatible compiler classes or methods, compare the
+consumer Kotlin version with [the supported compiler line](getting-started.md#kotlin-compatibility).
 
-Check:
+If Kotlin reports an unresolved DSL operation, check the receiver as well as imports.
+Inside `fake<Order>`, use `Order::id generates "123"`. For range or choice helpers use
+`property(Order::quantity) generatesIn 1..5` on a model with a `quantity` field.
+Put `type<T>()` and `typeFamily<T>()` rules in `Fiktion { ... }` or a shared configuration.
+Import `dev.s7a.fiktion.invoke` for configuration keys and `dev.s7a.fiktion.generators`
+functions individually when you use them.
 
-- Is the add-on dependency on the same source set classpath as the test?
-- Is the compiler plugin enabled for the source set where `fake<T>()` is called?
-- Does the add-on artifact include `META-INF/fiktion/addons`?
-- Does the resource contain the object FQCN, one per line?
-- If the source set has no compiler plugin, use explicit `install(AddonObject)`.
+## An add-on is present but its types still fail
 
-## Property Target Ambiguity
+Verify that the dependency is on the classpath of the compilation calling `fake`. Try
+[an explicit install](addons.md#install-an-add-on-explicitly) with the same request.
+If that works, check whether the plugin runs for this source set and inspect the packaged
+add-on's `META-INF/fiktion/addons` resource. It should contain one fully qualified object
+name per line.
 
-KProperty infix rules are available in per-call, global, instance, and add-on scopes:
+### Time zones on the JVM
 
-```kotlin
-Fiktion {
-    User::id generates "user-1"
-}
-```
+If `fake<kotlinx.datetime.TimeZone>()` triggers an `IllegalAccessError` for
+`java.time.ZoneRegion` on JDK 25, use the [datetime add-on's `timeZone()` helper](addons.md#kotlinx-datetime)
+inside a generator. You may see the error in another test when Fiktion registers the compilation's metadata.
 
-If matching is unclear, or when using name/regex rules, prefer reified property targets:
+## A property rule has no effect
 
-```kotlin
-Fiktion {
-    property<User, String>("id") generates "user-1"
-}
-```
+Check [scope and priority](rules.md#share-rules-across-tests). A per-call rule overrides
+an instance rule. Within one scope, use an exact owner and type, such as
+`property<Customer, String>("id")`, to distinguish matching names. If you supply an entire
+customer, Fiktion has no reason to generate its nested properties.
 
-## Name Rule Generates Null
+- **Nulls.** A fixed nullable rule returns its supplied value. Use `orNullAt 30.percent`
+  to allow `null`, or `name<String?>("nickname") generates null` to require it.
+- **Defaults.** Use `generates default` or `orDefaultAt` only for arguments that declare a
+  default. A root request has no constructor default to select.
+- **Dependencies.** A value read with `dependsOn` must come from the same object's earlier
+  constructor arguments. Set an explicit dependency value if Kotlin would supply its default.
 
-Give the name rule a nullable value type:
+## FiktionConfigurationException
 
-```kotlin
-name<String?>("nickname") generates null
-```
+Look for an empty set of choices or incompatible bounds. Check the
+[order of generator settings](generators.md#combine-settings), especially when a per-call
+setting changes only one bound of a shared range. Remove exclusions temporarily to confirm
+whether they exhaust the available values. Check that lengths and sizes are non-negative
+and progression steps are positive.
 
-Without this, Kotlin may infer `Nothing?`, making the rule hard to match.
+## The collection has the wrong size
 
-## Explicit Nullable Rule Unexpectedly Returns The Generated Value
+A collection can be empty by default. Set `FiktionConfig.Collection.size` for lists and sets,
+`FiktionConfig.Map.size` for maps, and `FiktionConfig.Array.size` for arrays.
+Duplicate set elements or map keys can shrink the result. Use
+[distinct keys or an exact set strategy](rules.md#lists-maps-and-sets). When exact generation
+runs out of attempts, first make sure the requested number of distinct values exists.
 
-Automatic nullable generation can return `null`, but explicit nullable rules do not generate `null` unless `orNullAt`
-is set:
+If the elements generate correctly but the requested collection class cannot be built,
+[register a converter](addons.md#collection-converters). Check whether the target accepts
+null elements, keys and values.
 
-```kotlin
-type<String?>() generates "nickname"
-```
+## A failure changes between runs
 
-This always returns `"nickname"`. Add an explicit null probability when null should be a candidate for this rule:
+Pass a seed explicitly, for example `fake<Order>(seed = 123)`. Repeat the same request with
+the same rules. Check for a `withSeed` override or a custom generator that reads the clock
+or creates a separate random source. Use the [generator context](generators.md#seeds-and-child-values)
+for reproducible child values.
 
-```kotlin
-type<String?>() generates "nickname" orNullAt 30.percent
-```
-
-Use `generates null` when the intended value is always null:
-
-```kotlin
-type<String?>() generates null
-```
-
-## Explicit Rule Does Not Use A Constructor Default
-
-Automatic generation can select constructor defaults for defaultable arguments, but explicit generated values do not use
-constructor defaults unless `generates default` or `orDefaultAt` is set:
-
-```kotlin
-User::profile generates default
-User::profile generates Profile(nickname = "generated") orDefaultAt 30.percent
-```
-
-`generates default` only works when the selected constructor argument has a default value. If the argument has no
-default, Fiktion reports that the rule requested a constructor default for an argument with no default value. Generate
-an explicit value instead:
-
-```kotlin
-User::profile generates Profile(nickname = "generated")
-```
-
-Top-level rules such as `type<Profile>() generates default` only make sense when they are selected while generating a
-defaultable constructor argument. A top-level `fake<Profile>()` request has no constructor argument default to select.
-
-## Map Key And Value Rules
-
-Use `key generatesBy { ... }` and `value generatesBy { ... }` when defining generated map parts:
-
-```kotlin
-fake<Map<String, Int>> {
-    key generatesBy { "key-$index" }
-    value generatesBy { index }
-}
-```
-
-## Collection Or Map Concrete Type Fails
-
-If elements/entries are generated but materialization fails, configure a converter:
-
-```kotlin
-Fiktion {
-    configureCollection<CustomCollection<*>> { elements ->
-        CustomCollection(elements)
-    }
-    configureMap<CustomMap<*, *>> { entries ->
-        CustomMap(entries.toMap())
-    }
-}
-```
-
-For add-ons, put converters in `install(builder)` so both explicit rules and `generates auto` can use them.
-
-## Array<T>
-
-Core cannot generally generate top-level `fake<Array<T>>()` without compiler-generated metadata/construction support. Treat generic arrays as unsupported unless a compiler-plugin path has generated metadata for a containing property/class. Prefer collections when possible or add an explicit rule.
-
-## Determinism Issues
-
-Use seeds:
-
-```kotlin
-fake<User>(seed = 123)
-```
-
-Inside generators, use the provided `random`, `seed`, `index`, and existing generators instead of global randomness. For
-sibling values of the same type-family argument, vary `index` while keeping `argumentIndex` fixed, such as
-`fake(index = 1, argumentIndex = 0)`.
-
-## Review Checklist For Fiktion Code
-
-When reviewing or refactoring:
-
-- Confirm explicit test intent is visible in `fake<T> { ... }`, not hidden in broad global state.
-- Confirm global configuration is restored with `snapshot.restore()`.
-- Confirm add-ons are dependencies, not manual Gradle compiler args, unless testing plugin internals.
-- Confirm `generates auto` for collection/map uses size constraints when test expectations rely on size.
-- Confirm custom collection/map types have converters.
-- Confirm generated values for maps avoid null keys/values when target Java type forbids them.
-- Confirm reusable project-local generator functions are covered by the project's tests when their output matters.
+If the test only fails in a suite, look for `Fiktion.configure` without restoration and
+[move local rules into an instance](rules.md#share-rules-across-tests). A failed
+`snapshot.restore()` means another configuration has replaced the one you installed.

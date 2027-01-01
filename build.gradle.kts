@@ -14,7 +14,7 @@ plugins {
 }
 
 group = "dev.s7a"
-version = "0.6.3"
+version = "0.7.0"
 
 val dokkaOlderVersionsDir = layout.buildDirectory.dir("dokka/olderVersions")
 
@@ -35,7 +35,7 @@ dokka {
     }
 }
 
-val prepareDokkaVersioning by tasks.registering {
+val prepareDokkaVersioning = tasks.register("prepareDokkaVersioning") {
     doLast {
         dokkaOlderVersionsDir.get().asFile.mkdirs()
     }

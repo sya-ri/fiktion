@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION")
-
 package dev.s7a.fiktion.addon.kotlinx.datetime
 
 import dev.s7a.fiktion.CannotGenerateException
@@ -9,7 +7,6 @@ import dev.s7a.fiktion.invoke
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimePeriod
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -20,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class KotlinxDatetimeFiktionAddonTest {
     @Test

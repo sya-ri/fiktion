@@ -1,115 +1,101 @@
 name: Pages
 
 on:
+  pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: Build and Deploy Dokka
+    name: Build and check documentation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      published: ${{ steps.history.outputs.commit }}
     steps:
-      - name: Checkout sources
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           path: source
-
-      - name: Checkout Pages branch
-        uses: actions/checkout@v7
-        continue-on-error: true
+          persist-credentials: false
+      - uses: actions/checkout@v7
         with:
           ref: gh-pages
-          path: pages
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
+          path: published
+          persist-credentials: false
+      - uses: actions/setup-java@v6
         with:
           distribution: zulu
           java-version: 25
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-
-      - name: Prepare previous versions
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: source/package.json
+          cache: true
+          cache_dependency_path: source/pnpm-lock.yaml
+      - name: Install VitePress
+        working-directory: source
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Collect published API versions
+        id: history
         working-directory: source
         run: |
-          current_version="$(./gradlew -q printVersion)"
-          mkdir -p build/dokka/olderVersions
-          if [ -d ../pages ]; then
-            if [ -d ../pages/older ]; then
-              find ../pages/older -mindepth 1 -maxdepth 1 -type d | while read -r older_version_dir; do
-                older_version="$(basename "${older_version_dir}")"
-                if [ "${older_version}" != "${current_version}" ]; then
-                  cp -R "${older_version_dir}" build/dokka/olderVersions/
-                fi
-              done
-            else
-              find ../pages -maxdepth 1 -type d -name 'v*' | while read -r version_dir; do
-                version="$(basename "${version_dir}")"
-                if [ "${version#v}" != "${current_version}" ]; then
-                  cp -R "${version_dir}" "build/dokka/olderVersions/${version#v}"
-                fi
-              done
-            fi
-            if [ -f ../pages/version.json ]; then
-              root_version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' ../pages/version.json)"
-              if [ -n "${root_version}" ] && [ "${root_version}" != "${current_version}" ]; then
-                mkdir -p "build/dokka/olderVersions/${root_version}"
-                rsync -a --checksum --delete --exclude '.git' --exclude 'v*/' --exclude 'older/' ../pages/ "build/dokka/olderVersions/${root_version}/"
-              fi
-            fi
-          fi
-
-      - name: Build Dokka HTML
-        working-directory: source
-        run: ./gradlew :dokkaGeneratePublicationHtml --no-build-cache --rerun-tasks --stacktrace
-
-      - name: Prepare Pages content
+          echo "commit=$(git -C ../published rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node docs/.vitepress/versions.mjs ../published "$(./gradlew -q printVersion)"
+      - name: Build the guides and versioned API
         working-directory: source
         run: |
-          version="$(./gradlew -q printVersion)"
-          mkdir -p ../pages
-          rsync -a --checksum --delete --exclude '.git' --exclude 'v*/' --exclude 'older/' build/dokka/html/ ../pages/
-          if [ -d build/dokka/html/older ]; then
-            rsync -a --checksum --delete build/dokka/html/older/ ../pages/older/
-          fi
-          if [[ "${version}" != *-SNAPSHOT ]]; then
-            find ../pages -maxdepth 1 -type d -name 'v*' -exec rm -rf {} +
-            printf '{"version":"%s"}\n' "${version}" > ../pages/version.json
-          fi
-          touch ../pages/.nojekyll
-          echo "fiktion.s7a.dev" > ../pages/CNAME
+          ./gradlew :dokkaGeneratePublicationHtml --stacktrace
+          pnpm docs:pages
+      - name: Package the site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: tar -czf site.tar.gz -C source/docs/.vitepress/dist .
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: site.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
-      - name: Deploy Pages branch
-        working-directory: pages
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.published }}
+          path: published
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: Update the published site
         run: |
-          if [ ! -d .git ]; then
-            git init
-            git checkout -b gh-pages
-            git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          else
-            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          fi
-
+          mkdir site
+          tar -xzf site.tar.gz -C site
+          rsync -a --checksum --delete --exclude='/.git' --exclude='/CNAME' --exclude='/.nojekyll' site/ published/
+          cd published
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-
-          if git diff --cached --quiet; then
-            echo "No Pages changes to deploy."
-          else
-            git commit -m "Deploy Dokka documentation"
-            git push origin gh-pages
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish guides and versioned API"
+            git push origin HEAD:gh-pages
           fi

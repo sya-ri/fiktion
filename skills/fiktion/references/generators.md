@@ -1,226 +1,153 @@
-# Fiktion Generators
+# Generator settings
 
-Generator lambdas run with `FakeContext` as receiver.
-
-Useful context properties:
-
-```kotlin
-seed: Long
-random: kotlin.random.Random
-type: FakeType
-property: FakeProperty?
-path: FakePath
-depth: Int
-index: Int
-```
-
-Use `childContext(index, seedIndex = index)` when a public generator invokes user-supplied child generator lambdas.
-This gives each generated part a deterministic child seed, increments `depth`, and exposes the intended child
-`FakeContext.index` to the lambda. Use a distinct `seedIndex` when two generated parts share the same public index but
-need independent random streams, such as map keys and values.
-
-Use context methods and other generators instead of ad hoc randomness when possible. Generator defaults should read
-typed config keys through their context-aware `get()` function:
+Use `using` to change the output of a generator without replacing it. For example, make a
+six-digit recovery code. The result is a string, so it can start with a zero.
 
 ```kotlin
-public fun FakeContext.customInt(): Int =
-    FiktionConfig.Int.range()
-```
+import dev.s7a.fiktion.*
+import dev.s7a.fiktion.generators.*
 
-## Core Built-Ins
-
-Core has generator files under `fiktion-core/src/commonMain/kotlin/dev/s7a/fiktion/generators`.
-
-Common functions include:
-
-```kotlin
-boolean()
-byte()
-byte(min, max)
-byte(range)
-short()
-short(min, max)
-short(range)
-int()
-int(min, max)
-int(range)
-long()
-long(min, max)
-long(range)
-float()
-float(min, max)
-float(range)
-double()
-double(min, max)
-double(range)
-char()
-char(range)
-char(FiktionCharset.AlphaNumeric)
-string()
-string(length = 12)
-string(length = 1..32)
-string(length = 12, charset = FiktionCharset.LowercaseAlpha)
-oneOf("a", "b", "c")
-oneOf(listOf("a", "b"))
-oneOf(listOf("a", "b", "deprecated") excluding "deprecated")
-oneOf(listOf("a", "b", "deprecated") excluding { value -> value == "deprecated" })
-uuid()
-duration()
-durationUnit()
-instant()
-regex()
-unit()
-```
-
-Unsigned variants:
-
-```kotlin
-ubyte()
-ushort()
-uint()
-ulong()
-uintRange()
-ulongRange()
-uintProgression()
-ulongProgression()
-```
-
-Collections and tuples:
-
-```kotlin
-list(size = 3) { string() }
-mutableList(size = 3) { string() }
-set(size = 3) { string() }
-mutableSet(size = 3) { string() }
-map(size = 3, key = { string() }, value = { int() })
-mutableMap(size = 3, key = { string() }, value = { int() })
-sequence(size = 3) { string() }
-pair(first = { string() }, second = { int() })
-triple(first = { string() }, second = { int() }, third = { boolean() })
-successResult { value }
-failureResult { exception() }
-result(failureProbability = 30.percent, value = { value })
-```
-
-Arrays:
-
-```kotlin
-intArray()
-longArray()
-byteArray()
-shortArray()
-floatArray()
-doubleArray()
-booleanArray()
-charArray()
-uintArray()
-ulongArray()
-ubyteArray()
-ushortArray()
-```
-
-Exceptions:
-
-```kotlin
-throwable()
-error()
-exception()
-runtimeException()
-illegalStateException()
-illegalArgumentException()
-indexOutOfBoundsException()
-concurrentModificationException()
-unsupportedOperationException()
-numberFormatException()
-nullPointerException()
-classCastException()
-assertionError()
-noSuchElementException()
-arithmeticException()
-```
-
-## Charset Hints
-
-Use `FiktionCharset` for string/char generation when the output format matters:
-
-```kotlin
-string(length = 8, charset = FiktionCharset.LowercaseAlpha)
-char(FiktionCharset.Numeric)
-```
-
-Inspect `FiktionCharset.kt` for the current constants. Current built-ins cover lowercase ASCII letters, uppercase ASCII letters, digits, alpha combinations, and alpha-numeric combinations.
-
-## Project-Local Generator Functions
-
-Use generator functions when a project needs reusable domain-specific fake values:
-
-```kotlin
-import dev.s7a.fiktion.FakeContext
-import dev.s7a.fiktion.Fiktion
-import dev.s7a.fiktion.fake
-import dev.s7a.fiktion.generatesBy
-import dev.s7a.fiktion.generators.FiktionCharset
-import dev.s7a.fiktion.generators.string
-import dev.s7a.fiktion.type
-
-public fun FakeContext.token(length: Int = 32): Token =
-    Token(value = string(length = length, charset = FiktionCharset.AlphaNumeric))
-```
-
-Register project-local generators with an isolated or global configuration when `fake<T>()` should use them
-automatically:
-
-```kotlin
-val fiktion = Fiktion {
-    type<Token>() generatesBy {
-        token()
-    }
-}
-
-val token = fiktion.fake<Token>()
-```
-
-## Realistic Domain Data
-
-Fiktion core focuses on object graph generation, rule resolution, and Kotlin metadata. Use project-local generators,
-add-ons, or dedicated libraries such as Datafaker when tests need strict domain data such as names, email addresses,
-postal addresses, or localized text:
-
-```kotlin
-val faker = Faker()
-
-val user = fake<User> {
-    User::email generatesBy {
-        faker.internet().emailAddress()
-    }
+val code = fake<String> {
+    this using FiktionConfig.String.length(6)
+    this using FiktionConfig.String.charset(FiktionCharset.Numeric)
 }
 ```
 
-## Type Family Generators
+Inside `fake<String>`, `this using` configures the root type. It is a member of the receiver.
+If you use explicit imports, include `dev.s7a.fiktion.invoke` for configuration keys such as
+`charset`. Generator functions such as `string` and `int` are in `dev.s7a.fiktion.generators`.
 
-Use `typeFamily<T>()` for generic families where generation depends on requested type arguments:
+## Set defaults and override a property
+
+An instance can apply the same settings to all matching values. Here a batch contains three
+records. Their IDs have twelve characters and their labels have eight.
 
 ```kotlin
-typeFamily<Pair<*, *>>() generatesBy {
-    Pair(
-        fake(index = 0, argumentIndex = 0),
-        fake(index = 1, argumentIndex = 1),
-    )
+data class Record(val id: String, val label: String)
+
+val fixtures = Fiktion {
+    this using FiktionConfig.Collection.size(3)
+    this using FiktionConfig.String.length(8)
+    property(Record::id) using FiktionConfig.String.length(12)
+}
+
+val records = fixtures.fake<List<Record>>()
+```
+
+In a single `fake<Record>` call you can use the shorter form
+`Record::id using FiktionConfig.String.length(12)`.
+For parts of a container, use [element, key and value](rules.md#lists-maps-and-sets).
+
+## Combine settings
+
+A range defines the initial choices. Set a lower or upper bound and then remove any gaps.
+The only possible scores in this example are 15 and 18.
+
+```kotlin
+val score = fake<Int> {
+    this using FiktionConfig.Int.range(10..20)
+    this using FiktionConfig.Int.min(15)
+    this using FiktionConfig.Int.max(18)
+    this using FiktionConfig.Int.excluding(listOf(16..17))
 }
 ```
 
-Inside `TypeFamilyGenerationContext`:
+Fiktion applies matching settings from lower to higher [rule priority](rules.md#share-rules-across-tests).
+For the same scope and target, declaration order matters.
 
-- `fake(argumentIndex)` generates the requested type argument at that argument index and uses the same value as
-  `FakeContext.index`.
-- `fake(index, argumentIndex)` uses the requested type argument at `argumentIndex` while exposing `index` through
-  `FakeContext.index`.
-- `fakeElement(index)` generates collection-like elements and lets `element` target rules/config apply.
-- `fakeKey(index)` and `fakeValue(index)` generate map-like keys and values with separate seeds and let `key`/`value`
-  target rules/config apply.
-- `argumentType(argumentIndex)` returns the requested `KType` or throws a `CannotGenerateException`.
+- `range(10..20)` followed by `min(15)` leaves `15..20`. Reversing the calls leaves `10..20`.
+- `range`, `length` and `size` replace both bounds and clear earlier exclusions. For a fixed
+  value, use `size(3)`.
+- Each `excluding` setting replaces the previous list for that key. To remove two intervals,
+  pass both in one call, such as `excluding(listOf(11..12, 16..17))`. This differs from
+  [chaining exclusions on a selection](rules.md#ranges-and-choices).
 
-Use valid argument indexes only. For sibling values of the same type argument, keep the `argumentIndex` fixed and vary
-the context index, for example `fake(index = 1, argumentIndex = 0)`. For add-on containers, prefer `fakeElement`,
-`fakeKey`, and `fakeValue` over hand-written `fake(index, argumentIndex = ...)` calls so user container target
-configuration works consistently.
+Empty ranges, negative sizes or lengths, and non-positive steps cause
+`FiktionConfigurationException`. A very sparse range may also fail to yield a candidate.
+
+### Setting names
+
+Each group below lives under `FiktionConfig`. For example, `String` uses
+`FiktionConfig.String.minLength(4)` to set its lower bound. Strings default to 1–32
+alphanumeric characters. Collections and maps default to 0–5 generated elements or entries.
+
+| Group | Set both bounds | Adjust one bound | Exclude intervals |
+| --- | --- | --- | --- |
+| Numeric values and `Duration` | `range` | `min`, `max` | `excluding` |
+| `String`, `Regex` | `length` | `minLength`, `maxLength` | `excludingLengths` |
+| `Collection`, `Map`, `Array` | `size` | `minSize`, `maxSize` | `excludingSizes` |
+| Range and progression endpoints, e.g. `IntRange` | `bounds` | `minBound`, `maxBound` | `excludingBounds` |
+| Progression steps, e.g. `IntProgression` | `step` | `minStep`, `maxStep` | `excludingSteps` |
+| `Instant` seconds | `epochSeconds` | `minEpochSeconds`, `maxEpochSeconds` | `excludingEpochSeconds` |
+| `Instant` fractional part | `nanosecond` | `minNanosecond`, `maxNanosecond` | `excludingNanoseconds` |
+
+## Domain generators
+
+A string generator knows nothing about email syntax. Write a `FakeContext` extension when
+several tests need the same format, then register it on the matching field.
+
+```kotlin
+data class Subscriber(val email: String)
+
+fun FakeContext.mailbox(): String {
+    val local = string(length = 8, charset = FiktionCharset.LowercaseAlpha)
+    return "$local@example.test"
+}
+
+val subscribers = Fiktion {
+    Subscriber::email generatesBy { mailbox() }
+}
+
+val subscriber = subscribers.fake<Subscriber>(seed = 123)
+```
+
+To reuse the settings at the current target, call a helper without an argument. For example,
+`int()` samples the configured integer range. You can also sample directly with
+`FiktionConfig.Int.range()`, `FiktionConfig.String.length()` or `FiktionConfig.Collection.size()`.
+Use `string(length = 8)` when the length is part of the format.
+
+For locale-specific names or addresses on the JVM, a library such as
+[Datafaker](https://www.datafaker.net/) can supply values inside `generatesBy`. A separate
+random source needs its own seed if the test must repeat.
+
+### Seeds and child values
+
+Set `fake<T>(seed = 123)` to repeat a call with the same inputs. A `withSeed` inside the
+`fake` block takes priority over the argument, which takes priority over an instance or
+global seed. Use one source for the call. To fix just one generator's seed, append
+`withSeed 456` to its rule.
+
+Inside a generator use `random` for seeded draws. `seed`, `type`, `property`, `path`, `depth` and
+`index` describe the current request. When a custom generator invokes a child lambda, pass
+a child context so each child receives its own seed and position.
+
+```kotlin
+fun <T> FakeContext.twoSamples(sample: FakeContext.() -> T): List<T> =
+    List(2) { index -> sample(childContext(index)) }
+```
+
+`childContext` increases the depth and derives a seed from the index. When two children
+share a public index, supply different `seedIndex` values. For generic maps,
+[`fakeKey` and `fakeValue`](addons.md#generic-types) already do this.
+
+## Built-in helpers
+
+Call these functions inside a generator lambda or a `FakeContext` extension.
+Use [`fake<T>()`](getting-started.md#write-the-test) outside that context.
+
+| Data | Examples |
+| --- | --- |
+| Numbers | `byte()`, `short()`, `int(1..6)`, `long(1L, 10L)`, `float()`, `double()`, `ubyte()`, `ushort()`, `uint()`, `ulong()` |
+| Characters and text | `char('a'..'z')`, `string(length = 4..8)`, `regex()` |
+| Choices | `boolean()`, `oneOf("small", "large")`, `oneOf(listOf(1, 2, 3) excluding 2)` |
+| Time and identifiers | `duration()`, `durationUnit()`, `instant()`, `uuid()` |
+| Ranges and progressions | `intRange()`, `longProgression()`, `uintRange()`, `ulongProgression()`, `charRange()` |
+| Containers | `list(size = 3) { int() }`, `set { string() }`, `map(key = { string() }, value = { int() })`, `sequence { int() }` |
+| Mutable containers | `mutableList { int() }`, `mutableSet { string() }`, `mutableMap(key = { string() }, value = { int() })` |
+| Primitive arrays | `byteArray()`, `intArray()`, `charArray()`, `booleanArray()` and the other primitive and unsigned variants |
+| Tuples and results | `pair(first = { int() }, second = { string() })`, `triple({ int() }, { int() }, { int() })`, `result(failureProbability = 30.percent) { string() }` |
+| Exceptions | `exception()`, `illegalStateException()`, `illegalArgumentException()`, `noSuchElementException()`, `assertionError()` |
+
+`FiktionCharset` includes `LowercaseAlpha`, `UppercaseAlpha`, `Alpha`, `Numeric`, `LowercaseAlphaNumeric`,
+`UppercaseAlphaNumeric` and `AlphaNumeric`. Use `+` to combine character sets. The
+[API reference](https://fiktion.s7a.dev/api/) lists overloads and default arguments.

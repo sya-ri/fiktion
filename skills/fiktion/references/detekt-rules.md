@@ -1,19 +1,25 @@
-# Fiktion Detekt Rules
+# Detekt rules for Fiktion
 
 ## Install
 
-Use the optional detekt rules artifact when a project wants style feedback for Fiktion DSL usage:
+Apply Detekt in the consumer module before adding the optional rule set. Use the
+project's existing plugin declaration if present. Fiktion 0.7.0 targets Detekt
+2.0.0-alpha.8. Check the Detekt version before relying on auto-correction.
 
 ```kotlin
+plugins {
+    id("dev.detekt") version "2.0.0-alpha.8"
+}
+
 dependencies {
-    detektPlugins("dev.s7a:fiktion-detekt-rules:0.6.3")
+    detektPlugins("dev.s7a:fiktion-detekt-rules:0.7.0")
 }
 ```
 
-The rules are provided under the `fiktion` rule set.
-
-Autocorrect is intended to keep corrected code compilable. When a correction introduces a Fiktion DSL symbol, it should
-add the matching Fiktion import unless an existing direct or star import already covers it.
+Run the project's Detekt task, usually `./gradlew detekt`, with the test sources included.
+Check the project's `fiktion` rule set overrides before acting on a finding. See
+[rule examples and options](https://fiktion.s7a.dev/detekt.html) for the full configuration.
+After auto-correction, check imports and run the affected tests.
 
 ## Rules
 

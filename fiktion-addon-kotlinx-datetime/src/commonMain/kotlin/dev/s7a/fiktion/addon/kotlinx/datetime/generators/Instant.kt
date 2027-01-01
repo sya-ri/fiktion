@@ -1,12 +1,10 @@
-@file:Suppress("DEPRECATION")
-
 package dev.s7a.fiktion.addon.kotlinx.datetime.generators
 
 import dev.s7a.fiktion.FakeContext
 import dev.s7a.fiktion.addon.kotlinx.datetime.KotlinxDatetimeFiktionConfig
 import dev.s7a.fiktion.generators.int
 import dev.s7a.fiktion.generators.long
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 /**
  * Generates a kotlinx-datetime instant from 1900-01-01T00:00:00Z until 2101-01-01T00:00:00Z.
