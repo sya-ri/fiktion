@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as t,a2 as n}from"./chunks/framework.BHh_Wo17.js";const o=JSON.parse('{"title":"Shape test data","description":"","frontmatter":{},"headers":[],"relativePath":"rules.md","filePath":"rules.md"}'),e={name:"rules.md"};function h(l,s,k,p,r,d){return a(),t("div",null,[...s[0]||(s[0]=[n("",58)])])}const g=i(e,[["render",h]]);export{o as __pageData,g as default};

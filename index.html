@@ -1,187 +1,27 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
-    <title>All modules</title>
-    <link href="images/logo-icon.svg" rel="icon" type="image/svg">
-        <script>var pathToRoot = "";</script>
-    <script>document.documentElement.classList.replace("no-js", "js");</script>
-    <script>const storage = localStorage.getItem("dokka-dark-mode")
-      if (storage == null) {
-        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        if (osDarkSchemePreferred === true) {
-          document.getElementsByTagName("html")[0].classList.add("theme-dark")
-        }
-      } else {
-        const savedDarkMode = JSON.parse(storage)
-        if (savedDarkMode === true) {
-          document.getElementsByTagName("html")[0].classList.add("theme-dark")
-        }
-      }
-    </script>
-<script type="text/javascript" src="scripts/sourceset_dependencies.js" async="async"></script>
-<link href="styles/style.css" rel="Stylesheet">
-<link href="styles/main.css" rel="Stylesheet">
-<link href="styles/prism.css" rel="Stylesheet">
-<link href="styles/logo-styles.css" rel="Stylesheet">
-<link href="ui-kit/ui-kit.min.css" rel="Stylesheet">
-<script type="text/javascript" src="scripts/safe-local-storage_blocking.js"></script>
-<script type="text/javascript" src="scripts/navigation-loader.js" async="async"></script>
-<script type="text/javascript" src="scripts/platform-content-handler.js" async="async"></script>
-<script type="text/javascript" src="scripts/main.js" defer="defer"></script>
-<script type="text/javascript" src="scripts/prism.js" async="async"></script>
-<script type="text/javascript" src="ui-kit/ui-kit.min.js" defer="defer"></script>
-<link href="styles/multimodule.css" rel="Stylesheet">
-</head>
-<body>
-<div class="root">
-    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
-            <a class="library-name--link" href="index.html" tabindex="1">
-                    fiktion
-            </a>
-        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
-                type="button">Toggle table of contents
-        </button>
-        <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">
-<dokka-template-command data="{&quot;@class&quot;:&quot;org.jetbrains.dokka.base.templating.ReplaceVersionsCommand&quot;,&quot;location&quot;:&quot;index.html&quot;}"><div class="dropdown versions-dropdown" data-role="dropdown">
-  <div class="button button_dropdown versions-dropdown-button" role="combobox" data-role="dropdown-toggle" aria-controls="versions-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Select version" tabindex="0" title="0.6.3"><span class="versions-dropdown-button-text">0.6.3</span></div>
-  <div class="dropdown--list dropdown--list_positioned_left versions-dropdown-data" role="listbox" data-role="dropdown-listbox" aria-label="Versions" id="versions-listbox">
-    <div class="dropdown--header" data-remove-style="true" style="display: none"><span>Select version</span><button class="button" data-role="dropdown-toggle" aria-label="Close versions selection"><i class="ui-kit-icon ui-kit-icon_cross"></i></button></div>
-<a href="index.html" class="dropdown--option dropdown--option_active dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.6.3"><span class="dropdown--option-icon dropdown--option-icon_selected"></span><span class="dropdown--option-text">0.6.3</span></a><a href="older/0.6.2/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.6.2"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.6.2</span></a><a href="older/0.6.1/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.6.1"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.6.1</span></a><a href="older/0.6.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.6.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.6.0</span></a><a href="older/0.5.1/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.5.1"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.5.1</span></a><a href="older/0.5.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.5.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.5.0</span></a><a href="older/0.4.2/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.4.2"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.4.2</span></a><a href="older/0.4.1/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.4.1"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.4.1</span></a><a href="older/0.4.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.4.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.4.0</span></a><a href="older/0.3.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.3.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.3.0</span></a><a href="older/0.2.4/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.2.4"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.2.4</span></a><a href="older/0.2.3/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.2.3"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.2.3</span></a><a href="older/0.2.2/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.2.2"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.2.2</span></a><a href="older/0.2.1/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.2.1"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.2.1</span></a><a href="older/0.2.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.2.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.2.0</span></a><a href="older/0.1.0/index.html" class="dropdown--option dropdown--option-link" style="display: block; padding: 5px; color: #fff" data-remove-style="true" role="option" title="0.1.0"><span class="dropdown--option-icon"></span><span class="dropdown--option-text">0.1.0</span></a></div>
-  <div class="dropdown--overlay"></div>
-</div>
-</dokka-template-command>        </div>
-        <div class="navigation-controls">
-            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
-                    type="button">Switch theme
-            </button>
-            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
-                API
-            </div>
-        </div>
-    </header>
-    <div id="container">
-        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
-            <a class="toc--skip-link" href="#main">Skip to content</a>
-            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
-                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
-                    data-role="dropdown-listbox" aria-label="Table of contents">
-                    <div class="dropdown--header">
-                            <span>
-                                    fiktion
-                            </span>
-                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
-                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
-                        </button>
-                    </div>
-                    <div class="sidebar--inner" id="sideMenu"></div>
-                </ul>
-                <div class="dropdown--overlay"></div>
-            </div>
-        </nav>
-        <div id="resizer" class="resizer" data-item-type="BAR"></div>
-        <div id="main" data-item-type="SECTION" role="main">
-<div class="main-content" id="content" pageIds="fiktion::.ext/allModules///PointingToDeclaration//0">
-  <div class="breadcrumbs"></div>
-  <div class="cover ">
-    <h2 class="">All modules:</h2>
-    <div class="table"><a data-name="641591892%2FMain%2F0" anchor-label="fiktion-addon-arrow-core" id="641591892%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-addon-arrow-core/index.html">fiktion-addon-arrow-core</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="641591892%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="2138096757%2FMain%2F0" anchor-label="fiktion-addon-java" id="2138096757%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-addon-java/index.html">fiktion-addon-java</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2138096757%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="308317062%2FMain%2F0" anchor-label="fiktion-addon-kotlinx-datetime" id="308317062%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-addon-kotlinx-datetime/index.html">fiktion-addon-kotlinx-datetime</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="308317062%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="1440788509%2FMain%2F0" anchor-label="fiktion-compiler-plugin" id="1440788509%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-compiler-plugin/index.html">fiktion-compiler-plugin</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1440788509%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="1709099685%2FMain%2F0" anchor-label="fiktion-core" id="1709099685%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-core/index.html">fiktion-core</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1709099685%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="-298526273%2FMain%2F0" anchor-label="fiktion-detekt-rules" id="-298526273%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-detekt-rules/index.html">fiktion-detekt-rules</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-298526273%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-<a data-name="-1406912763%2FMain%2F0" anchor-label="fiktion-gradle-plugin" id="-1406912763%2FMain%2F0" data-filterable-set=""></a>
-      <div class="table-row table-row_multimodule">
-        <div class="main-subrow ">
-          <div class="w-100"><span class="inline-flex">
-              <div><a href="fiktion-gradle-plugin/index.html">fiktion-gradle-plugin</a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1406912763%2FMain%2F0"></span>
-                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-              </span></span></div>
-          <div><span class="brief-comment"></span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-    <div class="footer">
-        <div class="footer--container">
-            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
-            <div class="footer--content">
-                <div>
-                    <span>Generated by </span>
-                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
-                        Dokka
-                    </a>
-                    <div>© 2026 Copyright</div>
-                </div>
-            </div>
-        </div>
-    </div>
-        </div>
-    </div>
-</div>
-</body>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Fiktion | Kotlin test data</title>
+    <meta name="description" content="Generate Kotlin Multiplatform test data from constructors and factories. Control individual properties with type-checked rules.">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/assets/style.WOIYkDqf.css" as="style">
+    <link rel="preload stylesheet" href="/vp-icons.css" as="style">
+    
+    <script type="module" src="/assets/app.B4QZyzkt.js"></script>
+    <link rel="preload" href="/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/assets/chunks/theme.DwiMpGLf.js">
+    <link rel="modulepreload" href="/assets/chunks/framework.BHh_Wo17.js">
+    <link rel="modulepreload" href="/assets/index.md.lC9Uw2tG.lean.js">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-200c7b3a><!--[--><!--]--><!--[--><span tabindex="-1" data-v-8e16db67></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-8e16db67>Skip to content</a><!--]--><!----><header class="VPNav" data-v-200c7b3a data-v-f1903314><div class="VPNavBar" data-v-f1903314 data-v-c639fd38><div class="wrapper" data-v-c639fd38><div class="container" data-v-c639fd38><div class="title" data-v-c639fd38><div class="VPNavBarTitle" data-v-c639fd38 data-v-280678c8><a class="title" href="/" data-v-280678c8><!--[--><!--]--><!----><span data-v-280678c8>Fiktion</span><!--[--><!--]--></a></div></div><div class="content" data-v-c639fd38><div class="content-body" data-v-c639fd38><!--[--><!--]--><div class="VPNavBarSearch search" data-v-c639fd38><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Search"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Search</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-c639fd38 data-v-bc505f77><span id="main-nav-aria-label" class="visually-hidden" data-v-bc505f77> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/getting-started.html" tabindex="0" data-v-bc505f77 data-v-0f30061e><!--[--><span data-v-0f30061e>Guide</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/agents.html" tabindex="0" data-v-bc505f77 data-v-0f30061e><!--[--><span data-v-0f30061e>Agent skill</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/api/" target="_self" tabindex="0" data-v-bc505f77 data-v-0f30061e><!--[--><span data-v-0f30061e>API</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/changelog.html" tabindex="0" data-v-bc505f77 data-v-0f30061e><!--[--><span data-v-0f30061e>Changelog</span><!--]--></a><!--]--><!--]--></nav><!----><div class="VPNavBarAppearance appearance" data-v-c639fd38 data-v-b347af3d><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-b347af3d data-v-2f784185 data-v-08f15aa5><span class="check" data-v-08f15aa5><span class="icon" data-v-08f15aa5><!--[--><span class="vpi-sun sun" data-v-2f784185></span><span class="vpi-moon moon" data-v-2f784185></span><!--]--></span></span></button></div><div class="VPSocialLinks VPNavBarSocialLinks social-links" data-v-c639fd38 data-v-45376b3e data-v-ad6cc342><!--[--><a class="VPSocialLink no-icon" href="https://github.com/sya-ri/fiktion" aria-label="github" target="_blank" rel="noopener" data-v-ad6cc342 data-v-52dc1d23><span class="vpi-social-github"></span></a><!--]--></div><div class="VPFlyout VPNavBarExtra extra" data-v-c639fd38 data-v-886febc8 data-v-6f1b09e0><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-6f1b09e0><span class="vpi-more-horizontal icon" data-v-6f1b09e0></span></button><div class="menu" data-v-6f1b09e0><div class="VPMenu" data-v-6f1b09e0 data-v-bcd0813e><!----><!--[--><!--[--><!----><div class="group" data-v-886febc8><div class="item appearance" data-v-886febc8><p class="label" data-v-886febc8>Appearance</p><div class="appearance-action" data-v-886febc8><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-886febc8 data-v-2f784185 data-v-08f15aa5><span class="check" data-v-08f15aa5><span class="icon" data-v-08f15aa5><!--[--><span class="vpi-sun sun" data-v-2f784185></span><span class="vpi-moon moon" data-v-2f784185></span><!--]--></span></span></button></div></div></div><div class="group" data-v-886febc8><div class="item social-links" data-v-886febc8><div class="VPSocialLinks social-links-list" data-v-886febc8 data-v-ad6cc342><!--[--><a class="VPSocialLink no-icon" href="https://github.com/sya-ri/fiktion" aria-label="github" target="_blank" rel="noopener" data-v-ad6cc342 data-v-52dc1d23><span class="vpi-social-github"></span></a><!--]--></div></div></div><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-c639fd38 data-v-624ec93b><span class="container" data-v-624ec93b><span class="top" data-v-624ec93b></span><span class="middle" data-v-624ec93b></span><span class="bottom" data-v-624ec93b></span></span></button></div></div></div></div><div class="divider" data-v-c639fd38><div class="divider-line" data-v-c639fd38></div></div></div><!----></header><!----><!----><div class="VPContent is-home" id="VPContent" data-v-200c7b3a data-v-172c1de1><div class="VPHome" data-v-172c1de1 data-v-8dcb7683><!--[--><!--]--><div class="VPHero VPHomeHero" data-v-8dcb7683 data-v-6e299bfa><div class="container" data-v-6e299bfa><div class="main" data-v-6e299bfa><!--[--><!--]--><!--[--><h1 class="heading" data-v-6e299bfa><span class="name clip" data-v-6e299bfa>Fiktion</span><span class="text" data-v-6e299bfa>Test data for Kotlin</span></h1><p class="tagline" data-v-6e299bfa>Pick the values your test depends on. Fiktion fills in the remaining constructor arguments, including nested objects.</p><!--]--><!--[--><!--]--><div class="actions" data-v-6e299bfa><!--[--><div class="action" data-v-6e299bfa><a class="VPButton medium brand" href="/getting-started.html" data-v-6e299bfa data-v-2c66037f>Write your first test</a></div><div class="action" data-v-6e299bfa><a class="VPButton medium alt" href="/rules.html" data-v-6e299bfa data-v-2c66037f>Shape test data</a></div><!--]--></div><!--[--><!--]--></div><!----></div></div><!--[--><!--]--><!--[--><!--]--><!----><!--[--><!--]--><div class="vp-doc container" style="" data-v-8dcb7683 data-v-af341436><!--[--><div style="position:relative;" data-v-8dcb7683><div><div class="home-example"><div><h2 id="a-paid-order" tabindex="-1">A paid order <a class="header-anchor" href="#a-paid-order" aria-label="Permalink to &quot;A paid order&quot;">​</a></h2><div class="language-kotlin vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">kotlin</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">val</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> order </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> fake</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">&lt;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">Order</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">&gt;(seed </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 123</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    Order::</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">status</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> generates OrderStatus.Paid</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span></code></pre></div><p>The status is always <code>Paid</code>. The seed lets you reproduce the generated order ID and customer when a test fails.</p></div><div><h2 id="working-with-your-models" tabindex="-1">Working with your models <a class="header-anchor" href="#working-with-your-models" aria-label="Permalink to &quot;Working with your models&quot;">​</a></h2><ul><li><a href="./rules.html#nested-properties">Set a nested property</a> on the customer.</li><li><a href="./generators.html">Configure generators</a> for values such as prices and dates.</li><li><a href="./types.html">Choose a factory</a> for a private constructor.</li><li><a href="./addons.html">Use add-ons</a> for Arrow, Java and kotlinx-datetime.</li></ul></div></div></div></div><!--]--></div></div></div><footer class="VPFooter" data-v-200c7b3a data-v-7858fd76><div class="container" data-v-7858fd76><p class="message" data-v-7858fd76>Released under the <a href="https://github.com/sya-ri/fiktion/blob/main/LICENSE">MIT License</a>.</p><!----></div></footer><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"addons.md\":\"DRIk6dLu\",\"agents.md\":\"DuARz0Qb\",\"changelog.md\":\"DH_HNLyB\",\"detekt.md\":\"DzEvq5SM\",\"generators.md\":\"D8QliEqA\",\"getting-started.md\":\"BoW1srcE\",\"index.md\":\"lC9Uw2tG\",\"rules.md\":\"_XBW2mFj\",\"troubleshooting.md\":\"C1l-ykkZ\",\"types.md\":\"B9_VbWqg\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"en-US\",\"dir\":\"ltr\",\"title\":\"Fiktion\",\"description\":\"Generate Kotlin Multiplatform test data from constructors and factories. Control individual properties with type-checked rules.\",\"base\":\"/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"search\":{\"provider\":\"local\"},\"socialLinks\":[{\"icon\":\"github\",\"link\":\"https://github.com/sya-ri/fiktion\"}],\"nav\":[{\"text\":\"Guide\",\"link\":\"/getting-started\"},{\"text\":\"Agent skill\",\"link\":\"/agents\"},{\"text\":\"API\",\"link\":\"/api/\",\"target\":\"_self\"},{\"text\":\"Changelog\",\"link\":\"/changelog\"}],\"sidebar\":[{\"text\":\"Writing tests\",\"items\":[{\"text\":\"Your first test\",\"link\":\"/getting-started\"},{\"text\":\"Shape test data\",\"link\":\"/rules\"},{\"text\":\"Generator settings\",\"link\":\"/generators\"},{\"text\":\"Constructors and factories\",\"link\":\"/types\"}]},{\"text\":\"Integrations\",\"items\":[{\"text\":\"Add-ons\",\"link\":\"/addons\"},{\"text\":\"Detekt rules\",\"link\":\"/detekt\"},{\"text\":\"Agent skill\",\"link\":\"/agents\"}]},{\"text\":\"Reference\",\"items\":[{\"text\":\"Troubleshooting\",\"link\":\"/troubleshooting\"},{\"text\":\"API reference\",\"link\":\"/api/\",\"target\":\"_self\"},{\"text\":\"Changelog\",\"link\":\"/changelog\"}]}],\"footer\":{\"message\":\"Released under the <a href=\\\"https://github.com/sya-ri/fiktion/blob/main/LICENSE\\\">MIT License</a>.\"}},\"locales\":{},\"scrollOffset\":134,\"cleanUrls\":false}");</script>
+    
+  </body>
 </html>

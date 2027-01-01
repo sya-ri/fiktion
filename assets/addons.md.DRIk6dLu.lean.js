@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as t,a2 as n}from"./chunks/framework.BHh_Wo17.js";const E=JSON.parse('{"title":"Add-ons","description":"","frontmatter":{},"headers":[],"relativePath":"addons.md","filePath":"addons.md"}'),e={name:"addons.md"};function l(h,s,k,p,d,r){return a(),t("div",null,[...s[0]||(s[0]=[n("",42)])])}const g=i(e,[["render",l]]);export{E as __pageData,g as default};

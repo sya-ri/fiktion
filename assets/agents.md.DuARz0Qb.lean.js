@@ -1,0 +1,1 @@
+import{_ as t,o as s,c as i,a2 as a}from"./chunks/framework.BHh_Wo17.js";const k=JSON.parse('{"title":"Agent skill","description":"","frontmatter":{},"headers":[],"relativePath":"agents.md","filePath":"agents.md"}'),n={name:"agents.md"};function l(r,e,o,h,p,d){return s(),i("div",null,[...e[0]||(e[0]=[a("",14)])])}const u=t(n,[["render",l]]);export{k as __pageData,u as default};

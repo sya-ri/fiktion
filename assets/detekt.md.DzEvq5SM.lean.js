@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as n,a2 as t}from"./chunks/framework.BHh_Wo17.js";const g=JSON.parse('{"title":"Detekt rules","description":"","frontmatter":{},"headers":[],"relativePath":"detekt.md","filePath":"detekt.md"}'),e={name:"detekt.md"};function l(h,s,p,k,r,d){return a(),n("div",null,[...s[0]||(s[0]=[t("",317)])])}const o=i(e,[["render",l]]);export{g as __pageData,o as default};
