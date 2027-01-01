@@ -95,6 +95,18 @@ publish pull request based on the previous published merge point.
 After the publish pull request is merged, publish artifacts from `main`, verify that they are available, then create the
 GitHub Release.
 
+Use **Publish release** on `main` after push CI passes. Check the Central allowance, all target coordinates
+and pending deployments before dispatch. Confirm the version and exact Gradle command with the release owner.
+
+1. Select `central` to run `./gradlew --no-daemon publishAndReleaseToMavenCentral` with
+   `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_PASSWORD`.
+2. Verify every Maven artifact, then select `portal` to run `./gradlew --no-daemon :fiktion-gradle-plugin:publishPlugins`
+   with `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
+3. Verify the plugin marker and run the JVM example before creating the GitHub Release at the verified SHA.
+
+Each dispatch checks the core POM and plugin marker. If a run times out or a partial upload exists,
+check the publisher's status before any new dispatch. Never resubmit while publication is pending.
+
 ## Protected Branches
 
 The protected branch set is:
