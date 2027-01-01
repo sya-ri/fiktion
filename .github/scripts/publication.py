@@ -1,10 +1,10 @@
 """Read-only publication gates. Only Gradle writes to the registries."""
 
+import argparse
 import base64
 import json
 import os
 import re
-import sys
 import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
@@ -43,33 +43,51 @@ def pom(group, artifact, version):
     return True
 
 
-def check_deployments(version):
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def deployments():
     username = os.environ["MAVEN_CENTRAL_USERNAME"]
     password = os.environ["MAVEN_CENTRAL_PASSWORD"]
     if not username or not password:
         raise ValueError("Missing Central credentials")
     auth = base64.b64encode(f"{username}:{password}".encode()).decode()
     endpoint = "https://central.sonatype.com/api/v1/publisher/deployments"
-    request = Request(endpoint + "?page=0&size=100", headers={"Authorization": "Bearer " + auth})
+    client = build_opener(NoRedirect)
+    index = 0
+    seen = set()
+    while True:
+        request = Request(f"{endpoint}?page={index}&size=100",
+                          headers={"Authorization": "Bearer " + auth})
+        with client.open(request, timeout=30) as response:
+            page = json.load(response)
+        if page["page"] != index:
+            raise ValueError("Unexpected Central history page")
+        for item in page["deployments"]:
+            seen.add(item["deploymentId"])
+            yield item
+        index += 1
+        if index >= page["pageCount"]:
+            if len(seen) != page["totalResultCount"]:
+                raise ValueError("Incomplete Central history")
+            return
 
-    class NoRedirect(HTTPRedirectHandler):
-        def redirect_request(self, *args):
-            return None
 
-    with build_opener(NoRedirect).open(request, timeout=30) as response:
-        page = json.load(response)
-    if len(page["deployments"]) != page["totalResultCount"]:
-        raise ValueError("Incomplete Central history. Inspect all pages before publishing.")
-    for item in page["deployments"]:
+def check_deployments(version):
+    expected = {f"pkg:maven/{GROUP}/{name}@{version}" for name in MODULES}
+    for item in deployments():
         state = item["deploymentState"]
-        if state not in ("PUBLISHED", "FAILED"):
-            raise ValueError(f"Outstanding Central deployment: {state}")
         components = item.get("deploymentComponents") or []
-        if any(c.get("purl") == f"pkg:maven/{GROUP}/{name}@{version}"
-               for c in components for name in MODULES):
+        if any(c.get("purl") in expected for c in components):
             raise ValueError(f"Existing Fiktion deployment: {state}")
-        if state == "FAILED" and "fiktion" in json.dumps(item).lower() and version in json.dumps(item):
-            raise ValueError("Inspect the previous failed Fiktion deployment")
+        if not components or not all(c.get("purl") for c in components):
+            if state not in ("PUBLISHED", "FAILED"):
+                raise ValueError(f"Unidentified Central deployment: {state}")
+            details = json.dumps(item).lower()
+            if "fiktion" in details and re.search(rf"(?<![\d.]){re.escape(version)}(?!\d)", details):
+                raise ValueError(f"Inspect the previous Fiktion deployment: {state}")
 
 
 def check_publication(operation, version):
@@ -99,6 +117,6 @@ def check_publication(operation, version):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["preflight"], ["central"], ["check-portal"], ["portal"]):
-        sys.exit("Expected preflight, central, check-portal or portal")
-    check_publication(sys.argv[1], os.environ["VERSION"])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("operation", choices=["preflight", "central", "check-portal", "portal"])
+    check_publication(parser.parse_args().operation, os.environ["VERSION"])

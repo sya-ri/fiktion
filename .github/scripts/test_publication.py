@@ -39,14 +39,38 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "implementation"):
             p.check_publication("portal", "0.7.0")
 
-    @patch.dict("os.environ", MAVEN_CENTRAL_USERNAME="fixture", MAVEN_CENTRAL_PASSWORD="fixture")
-    @patch("publication.build_opener")
-    def test_deployments(self, opener):
+    @patch("publication.deployments")
+    def test_deployments(self, deployments):
         for state in ("PUBLISHING", "FAILED", "PUBLISHED"):
-            data = {"totalResultCount": 1, "deployments": [{
+            deployments.return_value = [{
                 "deploymentState": state,
                 "deploymentComponents": [{"purl": "pkg:maven/dev.s7a/fiktion-core@0.7.0"}],
-            }]}
-            opener.return_value.open.return_value = io.BytesIO(json.dumps(data).encode())
+            }]
             with self.assertRaises(ValueError):
                 p.check_deployments("0.7.0")
+
+    @patch("publication.deployments")
+    def test_unrelated_and_unknown_uploads(self, deployments):
+        deployments.return_value = [{
+            "deploymentState": "PUBLISHING",
+            "deploymentComponents": [{"purl": "pkg:maven/dev.s7a/other@0.7.0"}],
+        }]
+        p.check_deployments("0.7.0")
+        deployments.return_value = [{"deploymentState": "PENDING"}]
+        with self.assertRaisesRegex(ValueError, "Unidentified"):
+            p.check_deployments("0.7.0")
+
+    @patch.dict("os.environ", MAVEN_CENTRAL_USERNAME="fixture", MAVEN_CENTRAL_PASSWORD="fixture")
+    @patch("publication.build_opener")
+    def test_conflict_on_second_page(self, opener):
+        def page(index, artifact):
+            data = {"page": index, "pageCount": 2, "totalResultCount": 2, "deployments": [{
+                "deploymentId": str(index),
+                "deploymentState": "PUBLISHED",
+                "deploymentComponents": [{"purl": f"pkg:maven/dev.s7a/{artifact}@0.7.0"}],
+            }]}
+            return io.BytesIO(json.dumps(data).encode())
+
+        opener.return_value.open.side_effect = [page(0, "other"), page(1, "fiktion-core")]
+        with self.assertRaisesRegex(ValueError, "Existing Fiktion"):
+            p.check_deployments("0.7.0")

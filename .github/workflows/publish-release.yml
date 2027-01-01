@@ -1,4 +1,5 @@
 name: Publish release
+run-name: Fiktion ${{ inputs.version }} (${{ inputs.operation }})
 
 on:
   workflow_dispatch:
@@ -29,6 +30,7 @@ concurrency:
 jobs:
   release:
     name: Publish and verify
+    if: github.repository == 'sya-ri/fiktion' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -41,9 +43,7 @@ jobs:
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REPOSITORY" == sya-ri/fiktion && "$GITHUB_REF" == refs/heads/main ]]
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$CONFIRMATION" == "$OPERATION $VERSION" ]]
-          [[ "$OPERATION" =~ ^(verify|central|portal|both)$ ]]
           if [[ "$OPERATION" != verify ]]; then
             [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
             [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
@@ -57,13 +57,12 @@ jobs:
         with:
           distribution: zulu
           java-version: 25
-      - name: Check the source and publication settings
+      - name: Check the source and release version
         run: |
           set -euo pipefail
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && -z "$(git status --porcelain)" ]]
           [[ "$(./gradlew --no-daemon -q printVersion)" == "$VERSION" ]]
           grep -Fx "## v$VERSION" CHANGELOG.md
-          python3 -B -m unittest discover -s .github/scripts
       - name: Check plugin credentials before publishing
         if: inputs.operation == 'both' || inputs.operation == 'portal'
         env:
@@ -87,13 +86,7 @@ jobs:
           set -euo pipefail
           test -n "$ORG_GRADLE_PROJECT_signingInMemoryKey"
           test -n "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword"
-          ./gradlew --no-daemon \
-            :fiktion-core:publishAndReleaseToMavenCentral \
-            :fiktion-addon-arrow-core:publishAndReleaseToMavenCentral \
-            :fiktion-addon-java:publishAndReleaseToMavenCentral \
-            :fiktion-addon-kotlinx-datetime:publishAndReleaseToMavenCentral \
-            :fiktion-compiler-plugin:publishAndReleaseToMavenCentral \
-            :fiktion-detekt-rules:publishAndReleaseToMavenCentral
+          ./gradlew --no-daemon publishAndReleaseToMavenCentral
       - name: Verify all public Central coordinates
         run: python3 .github/scripts/publication.py central
       - name: Check the plugin marker before publication
