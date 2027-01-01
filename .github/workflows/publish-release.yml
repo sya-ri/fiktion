@@ -1,0 +1,68 @@
+name: Publish release
+run-name: Publish Fiktion ${{ inputs.version }} to ${{ inputs.destination }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version on main, without the v prefix
+        required: true
+        type: string
+      destination:
+        description: Publish to Central first, then the Plugin Portal after verification
+        required: true
+        type: choice
+        options: [central, portal]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fiktion-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 25
+      - name: Check CI, version and publication status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          DESTINATION: ${{ inputs.destination }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" == "$(./gradlew --no-daemon -q printVersion)" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh run list -w ci.yml --event push --commit "$GITHUB_SHA" -L 1 --json conclusion -q '.[0].conclusion')" == success ]]
+          status() { curl -sSL -o /dev/null -w '%{http_code}' "$1"; }
+          core="https://repo.maven.apache.org/maven2/dev/s7a/fiktion-core/$VERSION/fiktion-core-$VERSION.pom"
+          marker="https://plugins.gradle.org/m2/dev/s7a/fiktion/dev.s7a.fiktion.gradle.plugin/$VERSION/dev.s7a.fiktion.gradle.plugin-$VERSION.pom"
+          [[ "$(status "$marker")" == 404 ]]
+          case "$DESTINATION" in
+            central) [[ "$(status "$core")" == 404 ]] ;;
+            portal)  [[ "$(status "$core")" == 200 ]] ;;
+          esac
+      - name: Publish signed Maven artifacts
+        if: inputs.destination == 'central'
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+        run: ./gradlew --no-daemon publishAndReleaseToMavenCentral
+      - name: Publish the Gradle plugin
+        if: inputs.destination == 'portal'
+        env:
+          GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+        run: ./gradlew --no-daemon :fiktion-gradle-plugin:publishPlugins
