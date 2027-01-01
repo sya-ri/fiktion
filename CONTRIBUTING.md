@@ -95,31 +95,17 @@ publish pull request based on the previous published merge point.
 After the publish pull request is merged, publish artifacts from `main`, verify that they are available, then create the
 GitHub Release.
 
-### Publish release workflow
+Use **Publish release** on `main` after push CI passes. Check the Central allowance, all target coordinates
+and pending deployments before dispatch. Confirm the version and exact Gradle command with the release owner.
 
-Wait for the push CI on the merged `main` commit, check the remaining Central allowance, and review
-the exact Gradle commands in [Publish release](.github/workflows/publish-release.yml) before dispatch.
-The workflow only runs manually on `main`. Enter the version without `v` and confirm with the operation,
-a space and the same version.
+1. Select `central` to run `./gradlew --no-daemon publishAndReleaseToMavenCentral` with
+   `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_PASSWORD`.
+2. Verify every Maven artifact, then select `portal` to run `./gradlew --no-daemon :fiktion-gradle-plugin:publishPlugins`
+   with `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
+3. Verify the plugin marker and run the JVM example before creating the GitHub Release at the verified SHA.
 
-| Operation | Effect |
-| --- | --- |
-| `verify` | Check all public Maven POMs and the plugin marker, then test the JVM example. |
-| `central` | Sign and publish the six projects in one bundle, then wait for every Maven coordinate. |
-| `portal` | Verify Central first, publish the Gradle plugin, then check the marker and JVM example. |
-| `both` | Publish to Central, then publish to the Plugin Portal after Central is visible. |
-
-For example, after approval, run
-`gh workflow run publish-release.yml --ref main -f version=0.7.0 -f operation=both -f 'confirmation=both 0.7.0'`.
-Central uses `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` (ASCII-armored private key)
-and `SIGNING_PASSWORD`. The Plugin Portal uses `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
-Configure these in Actions secrets. The workflow never writes a release or a tag.
-
-If an upload times out, inspect the destination before taking further action.
-Use `verify` for propagation delays and `portal` only when all Maven artifacts are available and the plugin is absent.
-Investigate conflicting or failed deployments in Central before retrying.
-Do not rerun a publishing attempt or delete a deployment automatically.
-After public verification succeeds, create the GitHub Release at the verified commit.
+Each dispatch checks the core POM and plugin marker. If a run times out or a partial upload exists,
+check the publisher's status before any new dispatch. Never resubmit while publication is pending.
 
 ## Protected Branches
 
